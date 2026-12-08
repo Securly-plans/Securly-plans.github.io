@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Irridium - Chat</title>
+<style>
+body{font-family:Arial;background:#23262a;padding:20px}.container{max-width:700px;margin:auto;background:white;padding:15px;border-radius:10px;color:#222}
+#messages{height:400px;overflow-y:auto;border:1px solid #ccc;padding:10px;margin-bottom:10px}.msg{margin:5px 0;padding:8px;border-radius:6px;overflow-wrap:anywhere}.me{background:#d1f5d3}.other{background:#eee}.msg img{max-width:200px;display:block;margin-top:5px;border-radius:6px}.msg video{max-width:240px;display:block;margin-top:6px}.msg audio{max-width:240px;display:block;margin-top:6px}
+input,button{padding:10px;margin-top:5px;max-width:100%}.topbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.topbar input{flex:1;min-width:130px}.msg-actions{display:flex;gap:5px;margin-top:7px}.msg-actions button{font-size:11px;padding:5px 8px}.notice{display:none;background:#fff1cc;border:1px solid #e6c66b;padding:9px;border-radius:6px;margin:8px 0;color:#493b15}.muted{font-size:12px;color:#666}.chat-title{font-weight:bold;margin:8px 0}button{cursor:pointer}
+@media(max-width:600px){body{padding:6px}.container{padding:10px}#messages{height:55vh}.topbar{gap:5px}}
+</style></head><body><div class="container">
+<h2>Irridium Chat on Emerald</h2>
+<div class="topbar"><input id="toUser" placeholder="Private chat username"><button id="privateBtn">Private Chat</button><button id="globalBtn">🌍 Global Chat</button><button id="groupListBtn">👥 Group Chats</button><button onclick="location.href='video.html'">📹 Video Chat</button></div>
+<div class="topbar"><input id="groupName" placeholder="Group name"><input id="groupUsers" placeholder="Users (comma separated)"><button id="createGroupBtn">👥 Create Group</button></div>
+<div id="groupList" style="display:none;border:1px solid #ccc;padding:10px;margin-bottom:10px;border-radius:6px;background:#fafafa"></div>
+<div class="chat-title" id="chatTitle">No chat selected</div><div class="muted" id="chatSub">Choose a conversation to begin.</div><div id="notice" class="notice"></div>
+<div id="messages"><div class="muted">Open a conversation to view messages.</div></div>
+<input id="msgInput" placeholder="Message..." maxlength="4000"><input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.txt,.zip,.doc,.docx"><button id="sendBtn">Send</button>
+<p class="muted">Messages and attachments are subject to community moderation.</p>
+</div>
+<script type="module">
+import {doc,getDoc,getDocs,collection,setDoc,updateDoc,arrayUnion,onSnapshot,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {db,storage} from "./js/firebase.js";
+const $=id=>document.getElementById(id),me=localStorage.getItem('username');
+if(!me){alert('Please sign in first.');location.href='index.html';throw new Error('Login required')}
+let currentChatId=null,currentChatData=null,stopMessages=null,blockedUsers=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chatId=(a,b)=>[a,b].sort().join('_');
+function notice(msg){$('notice').textContent=msg;$('notice').style.display=msg?'block':'none'}
+async function getRestrictions(){
+ const [m,b,g]=await Promise.all([getDoc(doc(db,'userModeration',me)),getDoc(doc(db,'userBlocks',me)),getDoc(doc(db,'systemSettings','chat'))]);
+ const d=m.exists()?m.data():{};blockedUsers=b.exists()?(b.data().blockedUsers||[]):[];
+ if(d.banned||d.accountDisabled||d.chatDisabled)return {allowed:false,message:d.banReason||d.disableReason||'Your chat access is restricted. Contact an administrator.'};
+ if(d.mutedUntil&&Number(d.mutedUntil)>Date.now())return {allowed:false,message:'You are muted until '+new Date(Number(d.mutedUntil)).toLocaleString()+'.'};
+ if(g.exists()&&g.data().locked)return {allowed:false,message:'Chat is temporarily locked by an administrator.'};
+ return {allowed:true,message:''};
+}
+async function markSeen(id){await setDoc(doc(db,'chatSeen',id+'_'+me),{chatId:id,user:me,lastSeen:Date.now()},{merge:true})}
+async function openRoom(id,title,createData){
+ if(stopMessages){stopMessages();stopMessages=null}
+ const r=doc(db,'chats',id);let snap=await getDoc(r);
+ if(!snap.exists()){
+  if(!createData)throw new Error('Conversation does not exist.');
+  await setDoc(r,createData);snap=await getDoc(r);
+ }
+ const data=snap.data();
+ if(data.type==='private'&&!(data.participants||[]).includes(me))throw new Error('You are not a participant in this conversation.');
+ if(data.type==='group'&&!(data.participants||[]).includes(me))throw new Error('You are not a member of this group.');
+ currentChatId=id;currentChatData=data;$('chatTitle').textContent=title||data.name||id;$('chatSub').textContent=(data.type||'chat')+' · Live messages';
+ await markSeen(id);
+ stopMessages=onSnapshot(r,s=>{if(!s.exists()){notice('This conversation was deleted.');$('messages').innerHTML='';return}currentChatData=s.data();renderMessages(currentChatData.messages||[])} ,e=>{console.error(e);notice('Unable to load messages. Check Firestore access.')});
+}
+$('privateBtn').onclick=async()=>{try{const other=$('toUser').value.trim();if(!other||other===me)return alert('Enter another username.');const id=chatId(me,other),r=doc(db,'chats',id),s=await getDoc(r);if(s.exists()&&!(s.data().participants||[]).includes(me))throw new Error('You cannot access this conversation.');await openRoom(id,other,{type:'private',participants:[me,other],messages:[],created:Date.now()})}catch(e){alert(e.message)}};
+$('globalBtn').onclick=async()=>{try{await openRoom('GLOBAL_CHAT','Global Chat',{type:'global',participants:['GLOBAL'],messages:[],created:Date.now()})}catch(e){alert(e.message)}};
+$('createGroupBtn').onclick=async()=>{try{const name=$('groupName').value.trim();const members=[...new Set([...$('groupUsers').value.split(',').map(x=>x.trim()).filter(Boolean),me])];if(!name||members.length<2)return alert('Enter a group name and at least one other username.');const id='group_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);await openRoom(id,name,{type:'group',name,participants:members,messages:[],created:Date.now()});$('groupName').value='';$('groupUsers').value='';alert('Group created.')}catch(e){alert(e.message)}};
+$('groupListBtn').onclick=async()=>{const box=$('groupList');box.style.display=box.style.display==='block'?'none':'block';if(box.style.display==='none')return;box.textContent='Loading…';try{const s=await getDocs(collection(db,'chats'));box.innerHTML='';let count=0;s.forEach(d=>{const x=d.data();if(x.type!=='group'||!(x.participants||[]).includes(me))return;count++;const b=document.createElement('button');b.textContent='👥 '+(x.name||d.id);b.onclick=()=>openRoom(d.id,x.name||d.id).catch(e=>alert(e.message));box.append(b);box.append(document.createElement('br'))});if(!count)box.textContent='No groups found.'}catch(e){box.textContent='Could not load groups.';console.error(e)}};
+function renderMessages(items){const box=$('messages');const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML='';items.forEach((m,i)=>{if(blockedUsers.includes(m.from)&&m.from!==me)return;const d=document.createElement('div');d.className='msg '+(m.from===me?'me':'other');let media='';if(m.media){const url=esc(m.media),type=m.mediaType||'';if(type.startsWith('image/'))media='<img loading="lazy" src="'+url+'" alt="Image attachment">';else if(type.startsWith('video/'))media='<video controls src="'+url+'"></video>';else if(type.startsWith('audio/'))media='<audio controls src="'+url+'"></audio>';else media='<a href="'+url+'" target="_blank" rel="noopener">📎 Open attachment</a>'}d.innerHTML='<b>'+esc(m.from||'Unknown')+':</b><div>'+esc(m.text||'')+'</div>'+media+'<div class="muted">'+(m.time?new Date(m.time).toLocaleString():'')+'</div>';
+ if(m.from&&m.from!==me&&m.from!=='Server'){const a=document.createElement('div');a.className='msg-actions';const rep=document.createElement('button');rep.textContent='Report';rep.onclick=()=>reportMessage(m);const block=document.createElement('button');block.textContent='Block user';block.onclick=()=>blockUser(m.from);a.append(rep,block);d.append(a)}box.append(d)});if(near)box.scrollTop=box.scrollHeight}
+async function reportMessage(m){const reason=prompt('Why are you reporting this message?');if(!reason?.trim())return;try{await addDoc(collection(db,'chatReports'),{reporter:me,reportedUser:m.from||'Unknown',chatId:currentChatId,messageText:m.text||'',messageTime:m.time||0,reason:reason.trim(),status:'open',created:Date.now(),source:'chat'});alert('Report submitted to moderators.')}catch(e){console.error(e);alert('Could not submit report.')}}
+async function blockUser(user){if(!user||user===me)return;if(!confirm('Block '+user+'?'))return;try{blockedUsers=[...new Set([...blockedUsers,user])];await setDoc(doc(db,'userBlocks',me),{blockedUsers,updated:Date.now()},{merge:true});renderMessages(currentChatData?.messages||[])}catch(e){alert('Could not update block list.')}}
+async function sendMsg(){if(!currentChatId)return alert('Open a chat first.');const status=await getRestrictions();if(!status.allowed){notice(status.message);return}const text=$('msgInput').value.trim(),file=$('fileInput').files[0];if(!text&&!file)return;if(file&&file.size>15*1024*1024)return alert('Attachments must be 15 MB or smaller.');try{let media=null,mediaType=null;if(file){const safeName=file.name.replace(/[^\w.-]/g,'_');const sr=ref(storage,'chatUploads/'+currentChatId+'/'+Date.now()+'_'+safeName);await uploadBytes(sr,file);media=await getDownloadURL(sr);mediaType=file.type}await updateDoc(doc(db,'chats',currentChatId),{messages:arrayUnion({from:me,text,media,mediaType,time:Date.now()}),lastMessage:text||'Attachment',updated:Date.now()});$('msgInput').value='';$('fileInput').value='';notice('')}catch(e){console.error(e);alert('Message could not be sent. Check Firestore and Storage permissions.')}}
+$('sendBtn').onclick=sendMsg;$('msgInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}});
+getRestrictions().then(s=>{if(!s.allowed)notice(s.message)}).catch(console.error);
+</script></body></html>
