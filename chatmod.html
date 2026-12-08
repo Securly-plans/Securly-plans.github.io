@@ -1,866 +1,131 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Chat Moderator</title>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iridium · Chat Moderation</title>
 <script type="module" src="./js/session.js"></script>
-
-<script type="module" src="js/playtime.js"></script>
-
 <style>
-
-:root{
-  --bg:#0f1115;
-  --panel:#1a1d24;
-  --panel2:#222630;
-  --border:#2e3440;
-  --text:#f3f4f6;
-  --muted:#9ca3af;
-  --primary:#4ade80;
-  --danger:#ef4444;
-  --warning:#f59e0b;
-  --info:#3b82f6;
-}
-
-*{
-  box-sizing:border-box;
-}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-
-.header{
-  background:#111827;
-  padding:20px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.header h1{
-  margin:0;
-  color:#ef4444;
-}
-
-.status{
-  color:var(--primary);
-  font-size:14px;
-}
-
-.container{
-  display:grid;
-  grid-template-columns:280px 1fr;
-  height:calc(100vh - 81px);
-}
-
-.sidebar{
-  background:#151922;
-  border-right:1px solid var(--border);
-  overflow-y:auto;
-  padding:20px;
-}
-
-.sidebar h2{
-  margin-top:0;
-}
-
-.chat-list{
-  margin-top:15px;
-}
-
-.chat-item{
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:14px;
-  border-radius:12px;
-  margin-bottom:10px;
-  cursor:pointer;
-  transition:0.2s;
-  word-break:break-word;
-}
-
-.chat-item:hover{
-  background:var(--panel2);
-}
-
-.chat-item.active{
-  border-color:var(--info);
-}
-
-.main{
-  display:flex;
-  flex-direction:column;
-}
-
-.toolbar{
-  background:#151922;
-  border-bottom:1px solid var(--border);
-  padding:15px;
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-}
-
-.toolbar input{
-  padding:10px;
-  border-radius:10px;
-  border:1px solid var(--border);
-  background:#111827;
-  color:white;
-}
-
-.toolbar button{
-  padding:10px 14px;
-  border:none;
-  border-radius:10px;
-  cursor:pointer;
-  color:white;
-  transition:0.2s;
-}
-
-.toolbar button:hover{
-  opacity:0.9;
-}
-
-.primary{
-  background:var(--info);
-}
-
-.danger{
-  background:var(--danger);
-}
-
-.warning{
-  background:var(--warning);
-  color:black;
-}
-
-.success{
-  background:var(--primary);
-  color:black;
-}
-
-.messages{
-  flex:1;
-  overflow-y:auto;
-  padding:20px;
-}
-
-.message{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-left:4px solid var(--danger);
-  border-radius:12px;
-  padding:15px;
-  margin-bottom:15px;
-}
-
-.server-msg{
-  border-left-color:var(--info);
-}
-
-.meta{
-  color:var(--muted);
-  font-size:12px;
-  margin-bottom:10px;
-}
-
-.message img{
-  max-width:220px;
-  border-radius:10px;
-  margin-top:10px;
-  display:block;
-}
-
-.message a{
-  color:#60a5fa;
-  display:inline-block;
-  margin-top:10px;
-}
-
-.actions{
-  margin-top:12px;
-}
-
-.actions button{
-  margin-right:8px;
-}
-
-.server-box{
-  background:#151922;
-  border-top:1px solid var(--border);
-  padding:15px;
-  display:flex;
-  gap:10px;
-}
-
-.server-box input{
-  flex:1;
-  padding:12px;
-  border-radius:10px;
-  border:1px solid var(--border);
-  background:#111827;
-  color:white;
-}
-
-.server-box button{
-  padding:12px 16px;
-  border:none;
-  border-radius:10px;
-  background:var(--info);
-  color:white;
-  cursor:pointer;
-}
-
-.empty{
-  color:var(--muted);
-  text-align:center;
-  margin-top:40px;
-}
-
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-bottom:20px;
-}
-
-.stat{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:12px;
-}
-
-.stat .label{
-  color:var(--muted);
-  font-size:12px;
-}
-
-.stat .value{
-  font-size:22px;
-  font-weight:bold;
-  margin-top:5px;
-}
-
-@media(max-width:900px){
-
-  .container{
-    grid-template-columns:1fr;
-  }
-
-  .sidebar{
-    height:250px;
-  }
-
-  .toolbar{
-    flex-direction:column;
-  }
-
-  .toolbar input{
-    width:100%;
-  }
-
-}
-
+:root{color-scheme:dark;--bg:#101419;--panel:#1a2028;--panel2:#242d38;--line:#303b49;--text:#edf2f7;--muted:#9aa8b8;--green:#38c979;--red:#df5555;--blue:#3985df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial}
+header{padding:18px 22px;background:#131a22;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:21px;color:#ff7777;margin:0}main{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 65px)}
+aside{padding:16px;background:#151c24;border-right:1px solid var(--line);overflow:auto}
+section{padding:18px;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:#10171f;color:var(--text);max-width:100%}
+input,select,textarea{width:100%;margin:5px 0 10px}textarea{min-height:70px}button{cursor:pointer;background:var(--panel2);margin:3px}button:hover{filter:brightness(1.2)}
+.primary{background:#205b9c}.danger{background:#8e3030}.warning{background:#78541b}.success{background:#176c43}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#111820;padding:12px;border:1px solid var(--line);border-radius:10px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:24px;margin-top:5px}
+.chat-item,.report,.message,.user{background:#111820;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.chat-item{cursor:pointer}.chat-item.active{border-color:var(--blue)}.meta{font-size:12px;color:var(--muted);margin:5px 0 10px}
+.message{border-left:4px solid var(--red)}.message.server{border-left-color:var(--blue)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.active{background:#205b9c}
+#toast{position:fixed;right:18px;top:18px;background:#173c29;padding:12px;border-radius:8px;display:none}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
 </style>
 </head>
-
-<script type="module" src="./js/session.js"></script>
-
 <body>
-
-<div class="header">
-  <h1>Chat Moderator</h1>
-  <div class="status">● Moderator Session Active</div>
+<header><h1>Iridium Chat Moderation</h1><span id="session" style="color:#65d995">Checking moderator access…</span></header>
+<main>
+<aside>
+<div class="grid">
+<div class="stat"><span>Chats</span><b id="chatCount">0</b></div>
+<div class="stat"><span>Open reports</span><b id="reportCount">0</b></div>
+<div class="stat"><span>Active restrictions</span><b id="restrictionCount">0</b></div>
 </div>
-
-<div class="container">
-
-  <div class="sidebar">
-
-    <h2>Chats</h2>
-
-    <div class="stats">
-
-      <div class="stat">
-        <div class="label">Chats</div>
-        <div class="value" id="chatCount">0</div>
-      </div>
-
-      <div class="stat">
-        <div class="label">Messages</div>
-        <div class="value" id="msgCount">0</div>
-      </div>
-
-      <div class="stat">
-        <div class="label">Selected</div>
-        <div class="value" id="selectedCount">0</div>
-      </div>
-
-    </div>
-
-    <div class="chat-list" id="chatList"></div>
-
-  </div>
-
-  <div class="main">
-
-    <div class="toolbar">
-
-      <input id="userSearch" placeholder="Search username">
-
-      <input id="msgSearch" placeholder="Search message">
-
-      <button class="primary" id="refreshChats">
-        Refresh
-      </button>
-
-      <button class="warning" id="clearChatBtn">
-        Clear Chat
-      </button>
-
-      <button class="danger" id="deleteChatBtn">
-        Delete Chat
-      </button>
-
-      <button class="success" id="exportBtn">
-        Export
-      </button>
-
-    </div>
-
-    <div class="messages" id="messages">
-
-      <div class="empty">
-        Select a chat to begin moderating.
-      </div>
-
-    </div>
-
-    <div class="server-box">
-
-      <input
-        id="serverMessage"
-        placeholder="Send server announcement">
-
-      <button id="sendServer">
-        Send
-      </button>
-
-    </div>
-
-  </div>
-
+<div class="panel"><h3>Chat directory</h3><input id="chatSearch" placeholder="Find chat or username"><button id="refresh" class="primary">Refresh chats</button><div id="chatList"></div></div>
+<div class="panel"><h3>Moderation queue</h3><button id="loadReports" class="primary">Load reports</button><div id="reportList"></div></div>
+<div class="panel"><button onclick="location.href='admin.html'" style="width:100%">Open admin dashboard</button></div>
+</aside>
+<section>
+<div class="tabs">
+<button class="active" data-tab="messages">Messages</button><button data-tab="users">User controls</button><button data-tab="cases">Case notes</button><button data-tab="logs">Audit log</button>
 </div>
-
+<div id="tab-messages">
+<div class="panel"><b id="selectedChat">No chat selected</b><div class="meta" id="chatMeta">Select a chat on the left.</div>
+<input id="messageSearch" placeholder="Filter messages by text or sender">
+<button id="export" class="success">Export chat log</button><button id="clear" class="warning">Clear conversation</button><button id="deleteChat" class="danger">Delete conversation</button></div>
+<div id="messages"><p style="color:#9aa8b8">Select a conversation.</p></div>
+<div class="panel"><h3>Moderator announcement</h3><textarea id="announcement" placeholder="Message to post as Server…"></textarea><button id="sendAnnouncement" class="primary">Post announcement</button></div>
+</div>
+<div id="tab-users" hidden>
+<div class="panel"><h3>User moderation</h3><input id="targetUser" placeholder="Exact username">
+<select id="duration"><option value="600000">10 minutes</option><option value="3600000">1 hour</option><option value="86400000">24 hours</option><option value="604800000">7 days</option><option value="0">Permanent / until lifted</option></select>
+<textarea id="reason" placeholder="Reason (required for moderation actions)"></textarea>
+<div class="tabs"><button id="warn" class="warning">Issue warning</button><button id="mute" class="warning">Mute user</button><button id="unmute" class="success">Remove mute</button><button id="ban" class="danger">Suspend account</button><button id="unban" class="success">Restore account</button><button id="disableChat" class="danger">Disable chat access</button><button id="enableChat" class="success">Restore chat access</button></div>
+<div id="userState" class="meta">Enter a username to inspect moderation status.</div></div>
+</div>
+<div id="tab-cases" hidden>
+<div class="panel"><h3>Moderator case notes</h3><input id="caseTarget" placeholder="Username or case ID"><textarea id="caseNote" placeholder="Internal note. Keep it factual and relevant."></textarea><button id="saveNote" class="primary">Save note</button><div id="notes"></div></div>
+</div>
+<div id="tab-logs" hidden>
+<div class="panel"><h3>Recent moderation actions</h3><button id="refreshLogs" class="primary">Refresh audit log</button><div id="logs"></div></div>
+</div>
+</section>
+</main>
+<div id="toast"></div>
 <script type="module">
-
-import { db } from "./js/firebase.js";
-
-import {
-  collection,
-  getDocs,
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  addDoc
-}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* ================= ACCESS ================= */
-
-const role = localStorage.getItem("role");
-
-if(role !== "admin" && role !== "mod"){
-
-  alert("Access denied");
-
-  location.href = "index.html";
-
-  throw new Error("Moderator access required");
-}
-
-/* ================= ELEMENTS ================= */
-
-const chatList =
-  document.getElementById("chatList");
-
-const messagesDiv =
-  document.getElementById("messages");
-
-/* ================= STATE ================= */
-
-let currentChat = null;
-let currentMessages = [];
-let currentChatElement = null;
-
-/* ================= LOGGING ================= */
-
-async function logAction(type,details){
-
-  try{
-
-    await addDoc(collection(db,"adminLogs"),{
-      type,
-      details,
-      moderator:
-        localStorage.getItem("username")
-        || "Unknown",
-      timestamp:Date.now()
-    });
-
-  }catch(err){
-    console.error(err);
-  }
-}
-
-/* ================= LOAD CHATS ================= */
-
+import {db} from "./js/firebase.js";
+import {collection,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,addDoc,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id),me=localStorage.getItem("username"),role=localStorage.getItem("role");
+if(!["admin","mod"].includes(role)){alert("Moderator access required.");location.href="index.html";throw Error("Denied")}
+$("session").textContent="Moderator: "+me+" · "+role;
+let selected=null,msgs=[],chatDocs=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2500)}
+async function log(type,target,details,severity="medium"){await addDoc(collection(db,"adminLogs"),{type,targetUser:target||"System",details,moderator:me,timestamp:Date.now(),severity})}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["messages","users","cases","logs"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.tab)});
 async function loadChats(){
-
-  chatList.innerHTML = "";
-
-  try{
-
-    const snap =
-      await getDocs(collection(db,"chats"));
-
-    document.getElementById("chatCount")
-      .textContent = snap.size;
-
-    if(snap.empty){
-
-      chatList.innerHTML = `
-        <div class="empty">
-          No chats found.
-        </div>
-      `;
-
-      return;
-    }
-
-    snap.forEach(docSnap=>{
-
-      const div =
-        document.createElement("div");
-
-      div.className = "chat-item";
-
-      div.innerHTML = `
-        <b>${escapeHtml(docSnap.id)}</b>
-      `;
-
-      div.onclick = ()=>{
-
-        if(currentChatElement){
-          currentChatElement.classList.remove("active");
-        }
-
-        div.classList.add("active");
-
-        currentChatElement = div;
-
-        loadChat(docSnap.id);
-      };
-
-      chatList.appendChild(div);
-
-    });
-
-  }catch(err){
-
-    console.error(err);
-
-    chatList.innerHTML = `
-      <div class="empty">
-        Failed to load chats.
-      </div>
-    `;
-  }
+ $("chatList").textContent="Loading…";const s=await getDocs(collection(db,"chats"));chatDocs=s.docs.map(d=>({id:d.id,...d.data()}));$("chatCount").textContent=chatDocs.length;renderChats();
 }
-
-/* ================= LOAD CHAT ================= */
-
-async function loadChat(chatId){
-
-  currentChat = chatId;
-
-  try{
-
-    const ref = doc(db,"chats",chatId);
-
-    const snap = await getDoc(ref);
-
-    if(!snap.exists()) return;
-
-    const data = snap.data();
-
-    currentMessages = data.messages || [];
-
-    document.getElementById("selectedCount")
-      .textContent = "1";
-
-    document.getElementById("msgCount")
-      .textContent = currentMessages.length;
-
-    renderMessages();
-
-  }catch(err){
-
-    console.error(err);
-
-    messagesDiv.innerHTML = `
-      <div class="empty">
-        Failed to load chat.
-      </div>
-    `;
-  }
+function renderChats(){
+ const q=$("chatSearch").value.toLowerCase(),box=$("chatList");box.innerHTML="";
+ chatDocs.filter(c=>(c.id+" "+(c.name||"")+" "+(c.participants||[]).join(" ")).toLowerCase().includes(q)).forEach(c=>{const d=document.createElement("div");d.className="chat-item"+(selected===c.id?" active":"");d.innerHTML=`<b>${esc(c.name||c.id)}</b><div class="meta">${esc(c.type||"chat")} · ${(c.messages||[]).length} messages</div>`;d.onclick=()=>openChat(c.id);box.append(d)});
 }
-
-/* ================= RENDER ================= */
-
+async function openChat(id){
+ selected=id;const s=await getDoc(doc(db,"chats",id));if(!s.exists())return toast("Chat no longer exists.");msgs=s.data().messages||[];$("selectedChat").textContent=id;$("chatMeta").textContent=(s.data().type||"chat")+" · "+(s.data().participants||[]).join(", ");renderMessages();renderChats();
+}
 function renderMessages(){
-
-  const userFilter =
-    document.getElementById("userSearch")
-    .value
-    .toLowerCase();
-
-  const msgFilter =
-    document.getElementById("msgSearch")
-    .value
-    .toLowerCase();
-
-  messagesDiv.innerHTML = "";
-
-  let visible = 0;
-
-  currentMessages.forEach((msg,index)=>{
-
-    if(
-      userFilter &&
-      !String(msg.from || "")
-      .toLowerCase()
-      .includes(userFilter)
-    ) return;
-
-    if(
-      msgFilter &&
-      !String(msg.text || "")
-      .toLowerCase()
-      .includes(msgFilter)
-    ) return;
-
-    visible++;
-
-    let mediaHTML = "";
-
-    if(msg.media){
-
-      if(msg.media.startsWith("data:image")){
-
-        mediaHTML = `
-          <img src="${msg.media}">
-        `;
-
-      }else{
-
-        mediaHTML = `
-          <a href="${msg.media}" target="_blank">
-            📎 Open File
-          </a>
-        `;
-      }
-    }
-
-    const div =
-      document.createElement("div");
-
-    div.className =
-      msg.from === "Server"
-      ? "message server-msg"
-      : "message";
-
-    div.innerHTML = `
-      <div class="meta">
-
-        <b>
-          ${escapeHtml(msg.from || "Unknown")}
-        </b>
-
-        <br>
-
-        ${new Date(msg.time).toLocaleString()}
-
-      </div>
-
-      <div>
-        ${escapeHtml(msg.text || "")}
-      </div>
-
-      ${mediaHTML}
-
-      <div class="actions">
-
-        <button
-          class="primary"
-          onclick="editMsg(${index})">
-          Edit
-        </button>
-
-        <button
-          class="danger"
-          onclick="deleteMsg(${index})">
-          Delete
-        </button>
-
-      </div>
-    `;
-
-    messagesDiv.appendChild(div);
-
-  });
-
-  if(visible === 0){
-
-    messagesDiv.innerHTML = `
-      <div class="empty">
-        No messages match filters.
-      </div>
-    `;
-  }
+ const q=$("messageSearch").value.toLowerCase(),box=$("messages");box.innerHTML="";
+ msgs.forEach((m,i)=>{if(!(String(m.text||"")+" "+String(m.from||"")).toLowerCase().includes(q))return;const d=document.createElement("div");d.className="message"+(m.from==="Server"?" server":"");d.innerHTML=`<b>${esc(m.from||"Unknown")}</b><div class="meta">${m.time?new Date(m.time).toLocaleString():""}</div><div>${esc(m.text||"")}</div>${m.media?`<a href="${esc(m.media)}" target="_blank" rel="noopener">Open attachment</a>`:""}<button class="danger" data-remove="${i}">Remove message</button><button data-report="${i}">Create report</button>`;d.querySelector("[data-remove]").onclick=()=>removeMessage(i);d.querySelector("[data-report]").onclick=()=>createReport(m);box.append(d)});
+ if(!box.children.length)box.textContent="No matching messages.";
 }
-
-/* ================= EDIT ================= */
-
-window.editMsg = async function(index){
-
-  const newText = prompt(
-    "Edit message",
-    currentMessages[index].text || ""
-  );
-
-  if(newText === null) return;
-
-  currentMessages[index].text = newText;
-
-  await saveMessages();
-
-  await logAction(
-    "edit-message",
-    `Edited message in ${currentChat}`
-  );
-};
-
-/* ================= DELETE ================= */
-
-window.deleteMsg = async function(index){
-
-  if(!confirm("Delete this message?")) return;
-
-  currentMessages.splice(index,1);
-
-  await saveMessages();
-
-  await logAction(
-    "delete-message",
-    `Deleted message in ${currentChat}`
-  );
-};
-
-/* ================= SAVE ================= */
-
-async function saveMessages(){
-
-  if(!currentChat) return;
-
-  const ref = doc(db,"chats",currentChat);
-
-  await updateDoc(ref,{
-    messages:currentMessages
-  });
-
-  document.getElementById("msgCount")
-    .textContent = currentMessages.length;
-
-  renderMessages();
+async function saveChat(){if(!selected)return;await updateDoc(doc(db,"chats",selected),{messages:msgs,updated:Date.now()});renderMessages();renderChats()}
+async function removeMessage(i){if(!confirm("Remove this message?"))return;const m=msgs[i];msgs.splice(i,1);await saveChat();await log("message-removed",m?.from,`Removed a message from ${selected}`,"high");toast("Message removed.")}
+async function createReport(m){const reason=prompt("Reason for report:");if(!reason?.trim())return;await addDoc(collection(db,"chatReports"),{reporter:me,reportedUser:m.from||"Unknown",chatId:selected,messageText:m.text||"",messageTime:m.time||0,reason,status:"open",created:Date.now(),source:"moderator"});await log("report-created",m.from,"Moderator created a report from chat "+selected);toast("Report created.")}
+$("messageSearch").oninput=renderMessages;$("chatSearch").oninput=renderChats;$("refresh").onclick=loadChats;
+$("clear").onclick=async()=>{if(!selected||!confirm("Clear all messages in this chat?"))return;msgs=[];await saveChat();await log("chat-cleared",selected,"Cleared chat history","high");toast("Chat cleared.")};
+$("deleteChat").onclick=async()=>{if(role!=="admin")return toast("Only admins may delete entire chats.");if(!selected||!confirm("Permanently delete this conversation?"))return;await deleteDoc(doc(db,"chats",selected));await log("chat-deleted",selected,"Deleted conversation","high");selected=null;msgs=[];$("messages").textContent="Conversation deleted.";loadChats()};
+$("export").onclick=()=>{if(!selected)return toast("Select a chat.");const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({chatId:selected,messages:msgs},null,2)],{type:"application/json"}));a.href=url;a.download=selected+"-moderation-export.json";a.click();URL.revokeObjectURL(url)};
+$("sendAnnouncement").onclick=async()=>{if(!selected)return toast("Select a chat.");const text=$("announcement").value.trim();if(!text)return;msgs.push({from:"Server",text,time:Date.now()});await saveChat();await log("server-announcement",selected,"Posted moderator announcement");$("announcement").value="";toast("Announcement posted.")};
+async function moderate(action){
+ const user=$("targetUser").value.trim(),reason=$("reason").value.trim();if(!user||!reason)return toast("Enter a username and reason.");
+ const ref=doc(db,"userModeration",user),snap=await getDoc(ref),old=snap.exists()?snap.data():{},duration=Number($("duration").value),until=duration?Date.now()+duration:0;
+ let patch={updated:Date.now(),updatedBy:me,lastReason:reason};
+ if(action==="warn")patch.warningCount=(old.warningCount||0)+1;
+ if(action==="mute")Object.assign(patch,{mutedUntil:until||null,muteReason:reason});
+ if(action==="unmute")Object.assign(patch,{mutedUntil:null,muteReason:""});
+ if(action==="ban")Object.assign(patch,{banned:true,banReason:reason});
+ if(action==="unban")Object.assign(patch,{banned:false,banReason:""});
+ if(action==="disableChat")Object.assign(patch,{chatDisabled:true,chatDisabledReason:reason});
+ if(action==="enableChat")Object.assign(patch,{chatDisabled:false,chatDisabledReason:""});
+ await setDoc(ref,patch,{merge:true});await addDoc(collection(db,"chatModeration"),{action,targetUser:user,reason,moderator:me,duration,created:Date.now()});await log(action,user,reason,["ban","disableChat"].includes(action)?"high":"medium");await inspectUser();toast("Moderation action saved.");
 }
-
-/* ================= CLEAR ================= */
-
-document.getElementById("clearChatBtn")
-.onclick = async ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  if(!confirm(
-    "Clear ALL messages in this chat?"
-  )) return;
-
-  currentMessages = [];
-
-  await saveMessages();
-
-  await logAction(
-    "clear-chat",
-    `Cleared ${currentChat}`
-  );
-
-  alert("Chat cleared.");
-};
-
-/* ================= DELETE CHAT ================= */
-
-document.getElementById("deleteChatBtn")
-.onclick = async ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  if(!confirm(
-    "Delete this ENTIRE chat?"
-  )) return;
-
-  await deleteDoc(doc(db,"chats",currentChat));
-
-  await logAction(
-    "delete-chat",
-    `Deleted ${currentChat}`
-  );
-
-  currentChat = null;
-  currentMessages = [];
-
-  messagesDiv.innerHTML = `
-    <div class="empty">
-      Chat deleted.
-    </div>
-  `;
-
-  loadChats();
-};
-
-/* ================= EXPORT ================= */
-
-document.getElementById("exportBtn")
-.onclick = ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  const blob = new Blob(
-    [JSON.stringify(currentMessages,null,2)],
-    {type:"application/json"}
-  );
-
-  const a =
-    document.createElement("a");
-
-  a.href =
-    URL.createObjectURL(blob);
-
-  a.download =
-    `${currentChat}-chatlog.json`;
-
-  a.click();
-};
-
-/* ================= SERVER MESSAGE ================= */
-
-document.getElementById("sendServer")
-.onclick = async ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  const text =
-    document.getElementById("serverMessage")
-    .value
-    .trim();
-
-  if(!text) return;
-
-  currentMessages.push({
-    from:"Server",
-    text,
-    time:Date.now()
-  });
-
-  await saveMessages();
-
-  await logAction(
-    "server-message",
-    `Server message sent in ${currentChat}`
-  );
-
-  document.getElementById("serverMessage")
-    .value = "";
-};
-
-/* ================= FILTERS ================= */
-
-document.getElementById("userSearch")
-.addEventListener("input",renderMessages);
-
-document.getElementById("msgSearch")
-.addEventListener("input",renderMessages);
-
-/* ================= REFRESH ================= */
-
-document.getElementById("refreshChats")
-.onclick = loadChats;
-
-/* ================= HELPERS ================= */
-
-function escapeHtml(str){
-
-  return String(str)
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#039;");
+["warn","mute","unmute","ban","unban","disableChat","enableChat"].forEach(a=>$(a).onclick=()=>moderate(a));
+async function inspectUser(){const u=$("targetUser").value.trim();if(!u)return;const s=await getDoc(doc(db,"userModeration",u));const d=s.exists()?s.data():{};$("userState").textContent=`${u} · Warnings: ${d.warningCount||0} · Muted: ${d.mutedUntil&&d.mutedUntil>Date.now()?"Until "+new Date(d.mutedUntil).toLocaleString():"No"} · Suspended: ${!!d.banned} · Chat disabled: ${!!d.chatDisabled}`;}
+$("targetUser").onchange=inspectUser;
+$("loadReports").onclick=loadReports;
+async function loadReports(){
+ const s=await getDocs(query(collection(db,"chatReports"),orderBy("created","desc"),limit(100))),box=$("reportList");box.innerHTML="";let open=0;
+ s.forEach(r=>{const x=r.data();if(x.status!=="resolved")open++;const d=document.createElement("div");d.className="report";d.innerHTML=`<b>${esc(x.reportedUser||"Unknown")}</b><div class="meta">${esc(x.reason||"No reason")} · ${x.created?new Date(x.created).toLocaleString():""}</div><div>${esc(x.messageText||"")}</div><div class="meta">From: ${esc(x.reporter||"Unknown")} · ${esc(x.chatId||"")}</div><button data-resolve="${r.id}" class="success">Resolve</button><button data-openuser="${esc(x.reportedUser||"")}">Moderate user</button>`;d.querySelector("[data-resolve]").onclick=async()=>{await updateDoc(doc(db,"chatReports",r.id),{status:"resolved",resolvedBy:me,resolvedAt:Date.now()});await log("report-resolved",x.reportedUser,"Resolved report "+r.id);loadReports()};d.querySelector("[data-openuser]").onclick=()=>{$("targetUser").value=x.reportedUser||"";inspectUser();document.querySelector('[data-tab="users"]').click()};box.append(d)});
+ $("reportCount").textContent=open;
 }
-
-/* ================= INIT ================= */
-
-loadChats();
-
-setInterval(()=>{
-
-  if(currentChat){
-    loadChat(currentChat);
-  }
-
-},3000);
-
+$("saveNote").onclick=async()=>{const target=$("caseTarget").value.trim(),note=$("caseNote").value.trim();if(!target||!note)return toast("Enter a target and note.");await addDoc(collection(db,"chatModeratorNotes"),{target,note,moderator:me,created:Date.now()});await log("case-note",target,note);$("caseNote").value="";loadNotes();toast("Case note saved.")};
+async function loadNotes(){const s=await getDocs(query(collection(db,"chatModeratorNotes"),orderBy("created","desc"),limit(50)));$("notes").innerHTML="";s.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="report";el.innerHTML=`<b>${esc(x.target)}</b><div>${esc(x.note)}</div><div class="meta">${esc(x.moderator)} · ${new Date(x.created).toLocaleString()}</div>`;$("notes").append(el)})}
+async function loadLogs(){const s=await getDocs(query(collection(db,"adminLogs"),orderBy("timestamp","desc"),limit(75)));$("logs").innerHTML="";s.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="report";el.innerHTML=`<b>${esc(x.type||"Action")}</b> · ${esc(x.targetUser||"")}<div>${esc(x.details||"")}</div><div class="meta">${esc(x.moderator||x.adminUser||"")} · ${x.timestamp?new Date(x.timestamp).toLocaleString():""}</div>`;$("logs").append(el)})}
+$("refreshLogs").onclick=loadLogs;
+loadChats().catch(e=>toast("Could not load chats: "+e.message));loadReports().catch(console.error);loadNotes().catch(console.error);
 </script>
-
 </body>
 </html>
