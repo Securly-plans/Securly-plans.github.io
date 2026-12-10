@@ -1,0 +1,29 @@
+/* Iridium site-wide experience layer */
+:root{color-scheme:dark;--ir-site-bg:#090e0c;--ir-site-panel:#111c16;--ir-site-panel2:#17251d;--ir-site-line:#294536;--ir-site-green:#63e69a;--ir-site-text:#edf8f0;--ir-site-muted:#9db4a4}
+html{background:var(--ir-site-bg)}
+body{background:radial-gradient(ellipse at 12% -12%,rgba(44,131,78,.19),transparent 42%),linear-gradient(145deg,#0a100d,#0c1410 60%,#0a100d)!important;color:var(--ir-site-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+a{color:var(--ir-site-green)!important}
+button,.button,[type=button],[type=submit]{border:1px solid #355a43!important;border-radius:11px!important;background:#1a2b20!important;color:var(--ir-site-text)!important;padding:10px 15px!important;font-weight:650!important;transition:.16s ease}
+button:hover,.button:hover,[type=button]:hover,[type=submit]:hover{background:#223a2b!important;border-color:#63a879!important;transform:translateY(-1px)}
+button.primary,.primary,[type=submit]{background:linear-gradient(135deg,#35b96d,#218d50)!important;border-color:#45cf7d!important;color:#04150b!important}
+input,textarea,select{background:#0b1510!important;color:var(--ir-site-text)!important;border:1px solid var(--ir-site-line)!important;border-radius:11px!important;padding:11px 13px!important}
+input:focus,textarea:focus,select:focus{outline:0!important;border-color:#58ca82!important;box-shadow:0 0 0 3px rgba(76,201,125,.12)!important}
+header,.header,.navbar{background:rgba(10,20,14,.94)!important;color:var(--ir-site-text)!important;border-color:var(--ir-site-line)!important;box-shadow:0 8px 28px rgba(0,0,0,.16);backdrop-filter:blur(16px)}
+.container,.content,.main,.page,.wrap{max-width:1440px}
+.card,.box,.panel,.user-card,.ticket,.question,.result,.quiz-card,.profile-card,.stat,.section,.content-box,.modal,.admin-card{background:linear-gradient(155deg,rgba(23,38,28,.97),rgba(15,27,20,.97))!important;color:var(--ir-site-text)!important;border:1px solid var(--ir-site-line)!important;border-radius:17px!important;box-shadow:0 12px 34px rgba(0,0,0,.16)!important}
+h1,h2,h3,h4{color:#effff3}
+p,small,.muted,.description,.subtitle{color:var(--ir-site-muted)}
+hr{border:0;border-top:1px solid var(--ir-site-line)}
+table{border-collapse:collapse;width:100%;color:var(--ir-site-text)}
+th,td{border-bottom:1px solid var(--ir-site-line);padding:11px;text-align:left}
+th{color:var(--ir-site-green);background:#14251a}
+tr:hover td{background:rgba(99,230,154,.035)}
+nav a,.nav a,.nav-btn{border-radius:10px}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--ir-site-green)!important;outline-offset:3px}
+@media(max-width:760px){.container,.content,.main,.page,.wrap{width:100%!important;padding:14px!important}.grid,.layout,.users-grid{grid-template-columns:1fr!important}.header,.navbar{gap:10px;flex-wrap:wrap}.card,.box,.panel{padding:16px!important}table{display:block;overflow-x:auto}}
+/* Login and assessment pages: comfortable centered work surfaces */
+body:has(.box),body:has(.login-card),body:has(#loginForm){min-height:100vh}
+body:has(.box) .box,body:has(.login-card),body:has(#loginForm) .box{background:linear-gradient(155deg,#17271d,#101b14)!important;border:1px solid var(--ir-site-line)!important;border-radius:22px!important;box-shadow:0 24px 70px rgba(0,0,0,.38)!important;color:var(--ir-site-text)!important}
+body:has(.box) .box h2{color:var(--ir-site-green)!important}
+body:has(.card) .card{max-width:min(100% - 28px,980px)}
