@@ -150,6 +150,8 @@
       padding: 8px 14px;
       background-color: var(--bg-toolbar);
       border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+      z-index: 20;
     }
 
     .wbk {
@@ -228,6 +230,145 @@
 
     #search-bar-top::placeholder {
       color: var(--text-secondary);
+    }
+
+    /* Navbar Games Launcher & Dropdown */
+    .games-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    #games-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #games-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    #games-btn:hover,
+    .games-wrapper.open #games-btn {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .games-wrapper.open #games-btn svg {
+      color: var(--accent);
+    }
+
+    #games-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 300px;
+      background-color: rgba(20, 24, 36, 0.96);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 100;
+    }
+
+    .games-wrapper.open #games-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .games-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 10px 4px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .games-menu-header span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .games-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .game-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background-color: var(--bg-surface);
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .game-item:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-focus);
+      transform: translateY(-1px);
+    }
+
+    .game-item-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(129, 140, 248, 0.14);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .game-item-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .game-item-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Main Content Viewport */
@@ -377,7 +518,26 @@
             <p class="g0r"><span data-r13="1" style="font-family: r13f5, r13f0, Montserrat, sans-serif;">New Tab</span></p>
             <p class="ixf" data-id="1"><span data-r13="1" style="font-family: r13f5, r13f0, Montserrat, sans-serif;">x</span></p>
         </div>
-        </div> <p id="wnv">+</p> </div> <div class="tl3"> <div class="wbk"> <svg id="back" fill="currentColor" class="u2b" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 512 404.43"><path fill-rule="nonzero" d="m68.69 184.48 443.31.55v34.98l-438.96-.54 173.67 159.15-23.6 25.79L0 199.94 218.6.02l23.6 25.79z"></path></svg> <svg id="x8v" fill="currentColor" class="u2b" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 512 404.39"><path fill-rule="nonzero" d="M438.95 219.45 0 219.99v-34.98l443.3-.55L269.8 25.79 293.39 0 512 199.92 288.88 404.39l-23.59-25.8z"></path></svg> <svg clip-rule="evenodd" fill-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="reload" class="u2b"><path d="m3.508 6.726c1.765-2.836 4.911-4.726 8.495-4.726 5.518 0 9.997 4.48 9.997 9.997 0 5.519-4.479 9.999-9.997 9.999-5.245 0-9.553-4.048-9.966-9.188-.024-.302.189-.811.749-.811.391 0 .715.3.747.69.351 4.369 4.012 7.809 8.47 7.809 4.69 0 8.497-3.808 8.497-8.499 0-4.689-3.807-8.497-8.497-8.497-3.037 0-5.704 1.597-7.206 3.995l1.991.005c.414 0 .75.336.75.75s-.336.75-.75.75h-4.033c-.414 0-.75-.336-.75-.75v-4.049c0-.414.336-.75.75-.75s.75.335.75.75z" fill-rule="nonzero"></path></svg> <svg id="home" fill="currentColor" class="u2b" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 511 511.832"><path fill-rule="nonzero" d="M43.084 468.748h116.942V364.721c0-25.882 10.609-49.45 27.679-66.528l.082-.081c17.077-17.07 40.645-27.679 66.527-27.679 25.844 0 49.412 10.617 66.519 27.687l.082.081c17.092 17.151 27.686 40.697 27.686 66.52v104.027h119.315V253.009L255.846 51.151 43.084 253.768v214.98zm138.484 43.084H29.337c-8.09 0-15.428-3.3-20.732-8.605C3.3 497.923 0 490.585 0 482.495V244.611c.059-5.681 2.298-11.346 6.733-15.568L241.038 5.915c8.236-7.846 21.284-7.927 29.616 0l232.514 221.323c4.782 3.957 7.832 9.931 7.832 16.614v238.643c0 7.964-3.316 15.391-8.642 20.717-5.253 5.253-12.591 8.62-20.695 8.62H327.059c-11.891 0-21.542-9.651-21.542-21.542V364.721c0-14.109-5.739-26.913-14.978-36.145l-.081-.081c-9.231-9.238-22.036-14.978-36.144-14.978-14.087 0-26.913 5.762-36.189 15.015-9.253 9.276-15.014 22.102-15.014 36.189V490.29c0 11.891-9.652 21.542-21.543 21.542z"></path></svg> </div> <div class="um7"> <div id="search-bar-icon-top-container"><svg class="gvk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 511 511"><path fill="currentColor" d="M415.62 192.58h-1.82v-39.95c0-84.1-70.87-152.3-158.3-152.3S97.2 68.54 97.2 152.64v39.95h-1.82a31.88 31.88 0 0 0-31.88 31.88v254.32a31.88 31.88 0 0 0 31.88 31.88h320.24a31.88 31.88 0 0 0 31.88-31.88V224.46a31.88 31.88 0 0 0-31.88-31.88Zm-255.81-35.75c0-50.84 42.84-92.06 95.69-92.06s95.7 41.22 95.7 92.06v35.75H159.8v-35.75Z"></path><path fill="#000" d="M281.1 342.7a41.25 41.25 0 1 0-51.2 0l-16.4 91.42h84l-16.4-91.42Z"></path></svg></div> <input type="text" id="search-bar-top" placeholder="Search the web" spellcheck="false" data-r13d="0"> </div> </div> <div id="m36"> <div data-tab="1" class="page">
+        </div> <p id="wnv">+</p> </div> <div class="tl3"> <div class="wbk"> <svg id="back" fill="currentColor" class="u2b" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 512 404.43"><path fill-rule="nonzero" d="m68.69 184.48 443.31.55v34.98l-438.96-.54 173.67 159.15-23.6 25.79L0 199.94 218.6.02l23.6 25.79z"></path></svg> <svg id="x8v" fill="currentColor" class="u2b" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 512 404.39"><path fill-rule="nonzero" d="M438.95 219.45 0 219.99v-34.98l443.3-.55L269.8 25.79 293.39 0 512 199.92 288.88 404.39l-23.59-25.8z"></path></svg> <svg clip-rule="evenodd" fill-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="reload" class="u2b"><path d="m3.508 6.726c1.765-2.836 4.911-4.726 8.495-4.726 5.518 0 9.997 4.48 9.997 9.997 0 5.519-4.479 9.999-9.997 9.999-5.245 0-9.553-4.048-9.966-9.188-.024-.302.189-.811.749-.811.391 0 .715.3.747.69.351 4.369 4.012 7.809 8.47 7.809 4.69 0 8.497-3.808 8.497-8.499 0-4.689-3.807-8.497-8.497-8.497-3.037 0-5.704 1.597-7.206 3.995l1.991.005c.414 0 .75.336.75.75s-.336.75-.75.75h-4.033c-.414 0-.75-.336-.75-.75v-4.049c0-.414.336-.75.75-.75s.75.335.75.75z" fill-rule="nonzero"></path></svg> <svg id="home" fill="currentColor" class="u2b" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" image-rendering="optimizeQuality" fill-rule="evenodd" clip-rule="evenodd" viewBox="0 0 511 511.832"><path fill-rule="nonzero" d="M43.084 468.748h116.942V364.721c0-25.882 10.609-49.45 27.679-66.528l.082-.081c17.077-17.07 40.645-27.679 66.527-27.679 25.844 0 49.412 10.617 66.519 27.687l.082.081c17.092 17.151 27.686 40.697 27.686 66.52v104.027h119.315V253.009L255.846 51.151 43.084 253.768v214.98zm138.484 43.084H29.337c-8.09 0-15.428-3.3-20.732-8.605C3.3 497.923 0 490.585 0 482.495V244.611c.059-5.681 2.298-11.346 6.733-15.568L241.038 5.915c8.236-7.846 21.284-7.927 29.616 0l232.514 221.323c4.782 3.957 7.832 9.931 7.832 16.614v238.643c0 7.964-3.316 15.391-8.642 20.717-5.253 5.253-12.591 8.62-20.695 8.62H327.059c-11.891 0-21.542-9.651-21.542-21.542V364.721c0-14.109-5.739-26.913-14.978-36.145l-.081-.081c-9.231-9.238-22.036-14.978-36.144-14.978-14.087 0-26.913 5.762-36.189 15.015-9.253 9.276-15.014 22.102-15.014 36.189V490.29c0 11.891-9.652 21.542-21.543 21.542z"></path></svg> </div> <div class="um7"> <div id="search-bar-icon-top-container"><svg class="gvk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 511 511"><path fill="currentColor" d="M415.62 192.58h-1.82v-39.95c0-84.1-70.87-152.3-158.3-152.3S97.2 68.54 97.2 152.64v39.95h-1.82a31.88 31.88 0 0 0-31.88 31.88v254.32a31.88 31.88 0 0 0 31.88 31.88h320.24a31.88 31.88 0 0 0 31.88-31.88V224.46a31.88 31.88 0 0 0-31.88-31.88Zm-255.81-35.75c0-50.84 42.84-92.06 95.69-92.06s95.7 41.22 95.7 92.06v35.75H159.8v-35.75Z"></path><path fill="#000" d="M281.1 342.7a41.25 41.25 0 1 0-51.2 0l-16.4 91.42h84l-16.4-91.42Z"></path></svg></div> <input type="text" id="search-bar-top" placeholder="Search the web" spellcheck="false" data-r13d="0"> </div>
+
+      <!-- Games Navbar Button & Menu -->
+      <div class="games-wrapper" id="games-wrapper">
+        <button type="button" id="games-btn" aria-haspopup="true" aria-expanded="false" aria-controls="games-menu" title="Games">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+          </svg>
+          <span>Games</span>
+        </button>
+
+        <div id="games-menu" role="menu">
+          <div class="games-menu-header">
+            <strong>Games</strong>
+            <span>Click to launch</span>
+          </div>
+          <div class="games-list" id="games-list"></div>
+        </div>
+      </div>
+    </div> <div id="m36"> <div data-tab="1" class="page">
     <p style="font-family: r13f5, r13f0, Montserrat, sans-serif; text-align:center;">Interstellar PR0XY.</p>
     <div class="mht">
         <img src="./duckduckgo.png" class="goh">
@@ -386,25 +546,35 @@
     <div class="common-pages">
         
             <div class="common-page" data-page="https://tiktok.com/">
-                <img class="common-page-img" src="./testing/tiktok.png">
+                <img class="common-page-img" src="./icons/tiktok.png">
                 <p><span data-r13="1" style="font-family: r13f5, r13f0, Montserrat, sans-serif;">Tiktok</span></p>
             </div>
             <div class="common-page" data-page="https://discord.com/">
-                <img class="common-page-img" src="./testing/discord.webp">
+                <img class="common-page-img" src="./icons/discord.webp">
                 <p><span data-r13="1" style="font-family: r13f5, r13f0, Montserrat, sans-serif;">Discord</span></p>
             </div>
             <div class="common-page" data-page="https://github.com/">
-                <img class="common-page-img" src="./testing/github.png">
+                <img class="common-page-img" src="./icons/github.png">
                 <p><span data-r13="1" style="font-family: r13f5, r13f0, Montserrat, sans-serif;">Github</span></p>
             </div>
             <div class="common-page" data-page="https://www.cineby.gd/">
-                <img class="common-page-img" src="./testing/cineby.png">
+                <img class="common-page-img" src="./icons/cineby.png">
                 <p><span data-r13="1" style="font-family: r13f5, r13f0, Montserrat, sans-serif;">Cineby</span></p>
             </div>
     </div>
 </div></div> </div>
 
 <script>
+  // Replace these placeholder links with the URLs from your game website
+  const GAMES = [
+    { name: 'Archers', icon: '🏹', url: 'https://securly-plans.monroecorp.org/play.html?id=32' },
+    { name: 'Buildnow.gg', icon: '🔫', url: 'https://securly-plans.monroecorp.org/play.html?id=4' },
+    { name: 'Chicken War', icon: '🐔', url: 'https://securly-plans.github.io/play.html?id=8' },
+    { name: 'Minecraft Rust', icon: '🟩', url: 'https://securly-plans.github.io/play.html?id=25' },
+    { name: 'Waves', icon: '⇝', url: 'https://securly-plans.github.io/play.html?id=42' },
+    { name: 'ERC 2', icon: '🏎️', url: 'https://securly-plans.github.io/play.html?id=12' }
+  ];
+
   document.addEventListener('DOMContentLoaded', () => {
     const tabsContainer = document.getElementById('tabs');
     const newTabBtn = document.getElementById('wnv');
@@ -414,6 +584,10 @@
     const forwardBtn = document.getElementById('x8v');
     const reloadBtn = document.getElementById('reload');
     const homeBtn = document.getElementById('home');
+
+    const gamesWrapper = document.getElementById('games-wrapper');
+    const gamesBtn = document.getElementById('games-btn');
+    const gamesList = document.getElementById('games-list');
 
     // Save the initial New Tab template HTML to reuse when creating new tabs
     const initialPageEl = pagesContainer.querySelector('.page[data-tab="1"]');
@@ -432,23 +606,45 @@
       }
     };
 
+    // Populate the Games dropdown menu from the GAMES array
+    function renderGamesMenu() {
+      gamesList.innerHTML = GAMES.map(game => {
+        const iconHTML = game.icon.startsWith('http') || game.icon.startsWith('./')
+          ? `<img src="${game.icon}" alt="">`
+          : game.icon;
+
+        return `
+          <button type="button" class="game-item" role="menuitem" data-url="${game.url}">
+            <span class="game-item-icon">${iconHTML}</span>
+            <span class="game-item-title">${game.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setGamesMenuOpen(isOpen) {
+      gamesWrapper.classList.toggle('open', isOpen);
+      gamesBtn.setAttribute('aria-expanded', String(isOpen));
+    }
+
     function formatInputToUrl(rawInput) {
       const trimmed = rawInput.trim();
       if (!trimmed) return NEW_TAB_URL;
       if (trimmed === NEW_TAB_URL) return NEW_TAB_URL;
 
-      // Check if it looks like a URL (has a dot and no spaces, or starts with a protocol)
       const isUrl = /^https?:\/\//i.test(trimmed) || (!trimmed.includes(' ') && trimmed.includes('.'));
       if (isUrl) {
         return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
       }
 
-      // Otherwise treat as a DuckDuckGo search query
       return `https://duckduckgo.com/?q=${encodeURIComponent(trimmed)}`;
     }
 
     function getDisplayTitle(url) {
       if (url === NEW_TAB_URL) return 'New Tab';
+      const matchedGame = GAMES.find(g => g.url === url);
+      if (matchedGame) return matchedGame.name;
+
       try {
         const parsed = new URL(url);
         if (parsed.hostname.includes('duckduckgo.com') && parsed.searchParams.has('q')) {
@@ -518,7 +714,6 @@
         index: 0
       };
 
-      // Create tab header element
       const tabEl = document.createElement('div');
       tabEl.className = 'tab lvc';
       tabEl.dataset.tab = id;
@@ -529,7 +724,6 @@
       `;
       tabsContainer.appendChild(tabEl);
 
-      // Create tab page container
       const pageEl = document.createElement('div');
       pageEl.className = 'page';
       pageEl.dataset.tab = id;
@@ -544,7 +738,6 @@
       const closingIndex = tabIds.indexOf(tabId);
       if (closingIndex === -1) return;
 
-      // Remove DOM elements and state
       const tabEl = tabsContainer.querySelector(`.tab[data-tab="${tabId}"]`);
       const pageEl = pagesContainer.querySelector(`.page[data-tab="${tabId}"]`);
       if (tabEl) tabEl.remove();
@@ -553,7 +746,6 @@
 
       const remainingIds = Object.keys(tabsState);
       if (remainingIds.length === 0) {
-        // Always keep at least one open tab
         createTab(NEW_TAB_URL);
       } else if (activeTabId === tabId) {
         const nextIndex = Math.min(closingIndex, remainingIds.length - 1);
@@ -567,7 +759,6 @@
 
       const targetUrl = formatInputToUrl(rawInput);
 
-      // Slice off any forward history when navigating to a new destination
       state.history = state.history.slice(0, state.index + 1);
       state.history.push(targetUrl);
       state.index = state.history.length - 1;
@@ -577,10 +768,42 @@
 
     // --- Event Listeners ---
 
+    // Games button & dropdown interactions
+    gamesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setGamesMenuOpen(!gamesWrapper.classList.contains('open'));
+    });
+
+    gamesList.addEventListener('click', (e) => {
+      const gameItem = e.target.closest('.game-item');
+      if (!gameItem) return;
+
+      const gameUrl = gameItem.dataset.url;
+      setGamesMenuOpen(false);
+      navigate(activeTabId, gameUrl);
+    });
+
+    // Close Games dropdown on outside click, Escape key, or iframe focus
+    document.addEventListener('click', (e) => {
+      if (!gamesWrapper.contains(e.target)) {
+        setGamesMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setGamesMenuOpen(false);
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      setGamesMenuOpen(false);
+    });
+
     // New Tab (+) button
     newTabBtn.addEventListener('click', () => createTab(NEW_TAB_URL));
 
-    // tab switching & closing
+    // Tab switching & closing
     tabsContainer.addEventListener('click', (e) => {
       const closeBtn = e.target.closest('.ixf');
       if (closeBtn) {
@@ -595,7 +818,7 @@
       }
     });
 
-    // undo-back button
+    // Undo / Back button
     backBtn.addEventListener('click', () => {
       const state = tabsState[activeTabId];
       if (state && state.index > 0) {
@@ -604,7 +827,7 @@
       }
     });
 
-    // redo button
+    // Redo / Forward button
     forwardBtn.addEventListener('click', () => {
       const state = tabsState[activeTabId];
       if (state && state.index < state.history.length - 1) {
@@ -613,14 +836,14 @@
       }
     });
 
-    // refresh button
+    // Refresh / Reload button
     reloadBtn.addEventListener('click', () => {
       reloadBtn.classList.remove('spinning');
-      void reloadBtn.offsetWidth; // trigger reflow
+      void reloadBtn.offsetWidth;
       reloadBtn.classList.add('spinning');
-
       const pageEl = pagesContainer.querySelector(`.page[data-tab="${activeTabId}"]`);
-      const iframe = pageEl?.querySelector('iframe.tab-frame');
+      const iframe = pageEl?.querySelector('ifram
+      e.tab-frame');
       if (iframe) {
         iframe.src = iframe.src;
       } else {
@@ -628,7 +851,7 @@
       }
     });
 
-    // home
+    // Home button
     homeBtn.addEventListener('click', () => {
       const state = tabsState[activeTabId];
       if (state && state.history[state.index] !== NEW_TAB_URL) {
@@ -636,14 +859,14 @@
       }
     });
 
-    // top search/URL
+    // Top omnibox search/URL submission
     topSearchBar.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         navigate(activeTabId, topSearchBar.value);
       }
     });
 
-    // main page search and shortcuts
+    // Main page search bar & shortcut cards
     pagesContainer.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.classList.contains('svi')) {
         navigate(activeTabId, e.target.value);
@@ -657,7 +880,7 @@
       }
     });
 
-    
+    renderGamesMenu();
     updateNavButtons();
   });
 </script>
