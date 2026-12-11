@@ -151,7 +151,8 @@
       background-color: var(--bg-toolbar);
       border-bottom: 1px solid var(--border-subtle);
       position: relative;
-      z-index: 20;
+      z-index: 50;
+      overflow: visible;
     }
 
     .wbk {
@@ -237,6 +238,7 @@
       position: relative;
       display: flex;
       align-items: center;
+      flex-shrink: 0;
     }
 
     #games-btn {
@@ -274,27 +276,21 @@
     }
 
     #games-menu {
+      display: none;
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
       width: 300px;
-      background-color: rgba(20, 24, 36, 0.96);
+      background-color: #141824;
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(12px);
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-6px);
-      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
-      z-index: 100;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      z-index: 9999;
     }
 
     .games-wrapper.open #games-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
+      display: block;
     }
 
     .games-menu-header {
@@ -380,6 +376,7 @@
       background: var(--bg-canvas);
       overflow: hidden;
       position: relative;
+      z-index: 1;
     }
 
     .page {
@@ -403,7 +400,7 @@
       width: 100%;
       height: 100%;
       border: none;
-      background-color: #ffffff;
+      background-color: #000000;
     }
 
     .page > p {
@@ -567,15 +564,15 @@
 <script>
   // Replace these placeholder links with the URLs from your game website
   const GAMES = [
-    { name: 'Archers', icon: '🏹', url: 'https://securly-plans.monroecorp.org/play.html?id=32' },
-    { name: 'Buildnow.gg', icon: '🔫', url: 'https://securly-plans.monroecorp.org/play.html?id=4' },
-    { name: 'Chicken War', icon: '🐔', url: 'https://securly-plans.github.io/play.html?id=8' },
-    { name: 'Minecraft Rust', icon: '🟩', url: 'https://securly-plans.github.io/play.html?id=25' },
-    { name: 'Waves', icon: '⇝', url: 'https://securly-plans.github.io/play.html?id=42' },
-    { name: 'ERC 2', icon: '🏎️', url: 'https://securly-plans.github.io/play.html?id=12' }
+    { name: 'Slope', icon: '🟢', url: 'https://your-game-website.com/slope' },
+    { name: 'Retro Bowl', icon: '🏈', url: 'https://your-game-website.com/retro-bowl' },
+    { name: '2048', icon: '🔢', url: 'https://your-game-website.com/2048' },
+    { name: 'Tetris', icon: '🟦', url: 'https://your-game-website.com/tetris' },
+    { name: 'Chess', icon: '♟️', url: 'https://your-game-website.com/chess' },
+    { name: 'Drift Hunters', icon: '🏎️', url: 'https://your-game-website.com/drift-hunters' }
   ];
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function initBrowser() {
     const tabsContainer = document.getElementById('tabs');
     const newTabBtn = document.getElementById('wnv');
     const pagesContainer = document.getElementById('m36');
@@ -589,16 +586,14 @@
     const gamesBtn = document.getElementById('games-btn');
     const gamesList = document.getElementById('games-list');
 
-    // Save the initial New Tab template HTML to reuse when creating new tabs
-    const initialPageEl = pagesContainer.querySelector('.page[data-tab="1"]');
-    const newTabTemplateHTML = initialPageEl.innerHTML;
-    const tabIconSVG = tabsContainer.querySelector('.tab[data-tab="1"] svg').outerHTML;
+    const initialPageEl = pagesContainer?.querySelector('.page[data-tab="1"]');
+    const newTabTemplateHTML = initialPageEl ? initialPageEl.innerHTML : '';
+    const tabIconSVG = tabsContainer?.querySelector('.tab[data-tab="1"] svg')?.outerHTML || '';
 
     const NEW_TAB_URL = 'about:newtab';
     let nextTabId = 2;
     let activeTabId = '1';
 
-    // Track per-tab navigation history
     const tabsState = {
       '1': {
         history: [NEW_TAB_URL],
@@ -606,35 +601,18 @@
       }
     };
 
-    // Populate the Games dropdown menu from the GAMES array
-    function renderGamesMenu() {
-      gamesList.innerHTML = GAMES.map(game => {
-        const iconHTML = game.icon.startsWith('http') || game.icon.startsWith('./')
-          ? `<img src="${game.icon}" alt="">`
-          : game.icon;
-
-        return `
-          <button type="button" class="game-item" role="menuitem" data-url="${game.url}">
-            <span class="game-item-icon">${iconHTML}</span>
-            <span class="game-item-title">${game.name}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function setGamesMenuOpen(isOpen) {
-      gamesWrapper.classList.toggle('open', isOpen);
-      gamesBtn.setAttribute('aria-expanded', String(isOpen));
-    }
-
     function formatInputToUrl(rawInput) {
       const trimmed = rawInput.trim();
-      if (!trimmed) return NEW_TAB_URL;
-      if (trimmed === NEW_TAB_URL) return NEW_TAB_URL;
+      if (!trimmed || trimmed === NEW_TAB_URL) return NEW_TAB_URL;
 
-      const isUrl = /^https?:\/\//i.test(trimmed) || (!trimmed.includes(' ') && trimmed.includes('.'));
-      if (isUrl) {
-        return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      // Preserve full URLs or relative paths (e.g., ./games/slope.html)
+      if (/^(https?:\/\/|\/|\.\.?\/)/i.test(trimmed)) {
+        return trimmed;
+      }
+
+      // Domain without protocol
+      if (!trimmed.includes(' ') && trimmed.includes('.')) {
+        return `https://${trimmed}`;
       }
 
       return `https://duckduckgo.com/?q=${encodeURIComponent(trimmed)}`;
@@ -646,7 +624,7 @@
       if (matchedGame) return matchedGame.name;
 
       try {
-        const parsed = new URL(url);
+        const parsed = new URL(url, window.location.origin);
         if (parsed.hostname.includes('duckduckgo.com') && parsed.searchParams.has('q')) {
           return `${parsed.searchParams.get('q')} - Search`;
         }
@@ -660,22 +638,22 @@
       const state = tabsState[activeTabId];
       if (!state) return;
 
-      backBtn.classList.toggle('disabled', state.index <= 0);
-      forwardBtn.classList.toggle('disabled', state.index >= state.history.length - 1);
+      if (backBtn) backBtn.classList.toggle('disabled', state.index <= 0);
+      if (forwardBtn) forwardBtn.classList.toggle('disabled', state.index >= state.history.length - 1);
     }
 
     function renderTab(tabId) {
       const state = tabsState[tabId];
-      const tabEl = tabsContainer.querySelector(`.tab[data-tab="${tabId}"]`);
-      const pageEl = pagesContainer.querySelector(`.page[data-tab="${tabId}"]`);
+      const tabEl = tabsContainer?.querySelector(`.tab[data-tab="${tabId}"]`);
+      const pageEl = pagesContainer?.querySelector(`.page[data-tab="${tabId}"]`);
       if (!state || !tabEl || !pageEl) return;
 
       const currentUrl = state.history[state.index];
       const titleSpan = tabEl.querySelector('.g0r span');
-      titleSpan.textContent = getDisplayTitle(currentUrl);
+      if (titleSpan) titleSpan.textContent = getDisplayTitle(currentUrl);
 
       if (tabId === activeTabId) {
-        topSearchBar.value = currentUrl === NEW_TAB_URL ? '' : currentUrl;
+        if (topSearchBar) topSearchBar.value = currentUrl === NEW_TAB_URL ? '' : currentUrl;
         updateNavButtons();
       }
 
@@ -686,7 +664,7 @@
         if (innerInput) innerInput.id = `search-bar-${tabId}`;
       } else {
         pageEl.classList.add('has-iframe');
-        pageEl.innerHTML = `<iframe class="tab-frame" src="${currentUrl}" referrerpolicy="no-referrer"></iframe>`;
+        pageEl.innerHTML = `<iframe class="tab-frame" src="${currentUrl}" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
       }
     }
 
@@ -694,16 +672,16 @@
       if (!tabsState[tabId]) return;
       activeTabId = tabId;
 
-      tabsContainer.querySelectorAll('.tab').forEach(tab => {
+      tabsContainer?.querySelectorAll('.tab').forEach(tab => {
         tab.classList.toggle('selected', tab.dataset.tab === tabId);
       });
 
-      pagesContainer.querySelectorAll('.page').forEach(page => {
+      pagesContainer?.querySelectorAll('.page').forEach(page => {
         page.style.display = page.dataset.tab === tabId ? 'flex' : 'none';
       });
 
       const currentUrl = tabsState[tabId].history[tabsState[tabId].index];
-      topSearchBar.value = currentUrl === NEW_TAB_URL ? '' : currentUrl;
+      if (topSearchBar) topSearchBar.value = currentUrl === NEW_TAB_URL ? '' : currentUrl;
       updateNavButtons();
     }
 
@@ -722,12 +700,12 @@
         <p class="g0r"><span style="font-family: r13f5, r13f0, Montserrat, sans-serif;">New Tab</span></p>
         <p class="ixf" data-id="${id}"><span style="font-family: r13f5, r13f0, Montserrat, sans-serif;">x</span></p>
       `;
-      tabsContainer.appendChild(tabEl);
+      tabsContainer?.appendChild(tabEl);
 
       const pageEl = document.createElement('div');
       pageEl.className = 'page';
       pageEl.dataset.tab = id;
-      pagesContainer.appendChild(pageEl);
+      pagesContainer?.appendChild(pageEl);
 
       switchTab(id);
       renderTab(id);
@@ -738,10 +716,8 @@
       const closingIndex = tabIds.indexOf(tabId);
       if (closingIndex === -1) return;
 
-      const tabEl = tabsContainer.querySelector(`.tab[data-tab="${tabId}"]`);
-      const pageEl = pagesContainer.querySelector(`.page[data-tab="${tabId}"]`);
-      if (tabEl) tabEl.remove();
-      if (pageEl) pageEl.remove();
+      tabsContainer?.querySelector(`.tab[data-tab="${tabId}"]`)?.remove();
+      pagesContainer?.querySelector(`.page[data-tab="${tabId}"]`)?.remove();
       delete tabsState[tabId];
 
       const remainingIds = Object.keys(tabsState);
@@ -766,45 +742,63 @@
       renderTab(tabId);
     }
 
-    // --- Event Listeners ---
+    // --- Games Launcher Setup ---
+    function setGamesMenuOpen(isOpen) {
+      if (!gamesWrapper || !gamesBtn) return;
+      gamesWrapper.classList.toggle('open', isOpen);
+      gamesBtn.setAttribute('aria-expanded', String(isOpen));
+    }
 
-    // Games button & dropdown interactions
-    gamesBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setGamesMenuOpen(!gamesWrapper.classList.contains('open'));
-    });
+    if (gamesWrapper && gamesBtn && gamesList) {
+      gamesList.innerHTML = GAMES.map(game => {
+        const iconHTML = /^(https?:\/\/|\.?\/)/i.test(game.icon)
+          ? `<img src="${game.icon}" alt="">`
+          : game.icon;
 
-    gamesList.addEventListener('click', (e) => {
-      const gameItem = e.target.closest('.game-item');
-      if (!gameItem) return;
+        return `
+          <button type="button" class="game-item" role="menuitem" data-url="${game.url}">
+            <span class="game-item-icon">${iconHTML}</span>
+            <span class="game-item-title">${game.name}</span>
+          </button>
+        `;
+      }).join('');
 
-      const gameUrl = gameItem.dataset.url;
-      setGamesMenuOpen(false);
-      navigate(activeTabId, gameUrl);
-    });
+      gamesBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setGamesMenuOpen(!gamesWrapper.classList.contains('open'));
+      });
 
-    // Close Games dropdown on outside click, Escape key, or iframe focus
-    document.addEventListener('click', (e) => {
-      if (!gamesWrapper.contains(e.target)) {
+      gamesList.addEventListener('click', (e) => {
+        const gameItem = e.target.closest('.game-item');
+        if (!gameItem) return;
+
+        const gameUrl = gameItem.dataset.url;
         setGamesMenuOpen(false);
-      }
-    });
+        navigate(activeTabId, gameUrl);
+      });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
+      document.addEventListener('click', (e) => {
+        if (!gamesWrapper.contains(e.target)) {
+          setGamesMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setGamesMenuOpen(false);
+        }
+      });
+
+      window.addEventListener('blur', () => {
         setGamesMenuOpen(false);
-      }
-    });
+      });
+    }
 
-    window.addEventListener('blur', () => {
-      setGamesMenuOpen(false);
-    });
+    // --- Tab & Navigation Controls ---
+    newTabBtn?.addEventListener('click', () => createTab(NEW_TAB_URL));
 
-    // New Tab (+) button
-    newTabBtn.addEventListener('click', () => createTab(NEW_TAB_URL));
-
-    // Tab switching & closing
-    tabsContainer.addEventListener('click', (e) => {
+    tabsContainer?.addEventListener('click', (e) => {
       const closeBtn = e.target.closest('.ixf');
       if (closeBtn) {
         e.stopPropagation();
@@ -818,8 +812,7 @@
       }
     });
 
-    // Undo / Back button
-    backBtn.addEventListener('click', () => {
+    backBtn?.addEventListener('click', () => {
       const state = tabsState[activeTabId];
       if (state && state.index > 0) {
         state.index--;
@@ -827,8 +820,7 @@
       }
     });
 
-    // Redo / Forward button
-    forwardBtn.addEventListener('click', () => {
+    forwardBtn?.addEventListener('click', () => {
       const state = tabsState[activeTabId];
       if (state && state.index < state.history.length - 1) {
         state.index++;
@@ -836,14 +828,13 @@
       }
     });
 
-    // Refresh / Reload button
-    reloadBtn.addEventListener('click', () => {
+    reloadBtn?.addEventListener('click', () => {
       reloadBtn.classList.remove('spinning');
       void reloadBtn.offsetWidth;
       reloadBtn.classList.add('spinning');
-      const pageEl = pagesContainer.querySelector(`.page[data-tab="${activeTabId}"]`);
-      const iframe = pageEl?.querySelector('ifram
-      e.tab-frame');
+
+      const pageEl = pagesContainer?.querySelector(`.page[data-tab="${activeTabId}"]`);
+      const iframe = pageEl?.querySelector('iframe.tab-frame');
       if (iframe) {
         iframe.src = iframe.src;
       } else {
@@ -851,38 +842,40 @@
       }
     });
 
-    // Home button
-    homeBtn.addEventListener('click', () => {
+    homeBtn?.addEventListener('click', () => {
       const state = tabsState[activeTabId];
       if (state && state.history[state.index] !== NEW_TAB_URL) {
         navigate(activeTabId, NEW_TAB_URL);
       }
     });
 
-    // Top omnibox search/URL submission
-    topSearchBar.addEventListener('keydown', (e) => {
+    topSearchBar?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         navigate(activeTabId, topSearchBar.value);
       }
     });
 
-    // Main page search bar & shortcut cards
-    pagesContainer.addEventListener('keydown', (e) => {
+    pagesContainer?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.classList.contains('svi')) {
         navigate(activeTabId, e.target.value);
       }
     });
 
-    pagesContainer.addEventListener('click', (e) => {
+    pagesContainer?.addEventListener('click', (e) => {
       const card = e.target.closest('.common-page');
       if (card && card.dataset.page) {
         navigate(activeTabId, card.dataset.page);
       }
     });
 
-    renderGamesMenu();
     updateNavButtons();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBrowser);
+  } else {
+    initBrowser();
+  }
 </script>
 </body>
 </html>
