@@ -399,12 +399,20 @@
     "url": "./games/riddletransfer/index.html",
     "vip": false
   },
-    {
+  {
     "id": 51,
     "title": "BuildNow.GG (Slight Upd.)",
     "category": "FPS",
     "thumbnail": "https://play-lh.googleusercontent.com/MdtXwEOt43tY6GV3-IHAwhdmoW-jY4B1rqvA0m1Yj89Bj4et8FfWGL3cCt_lkDvWbWk",
     "url": "./games/Buildnow.gg.updated/index.html",
+    "vip": false
+  },
+  {
+    "id": 52,
+    "title": "Baby Sniper in Vietnam",
+    "category": "FPS",
+    "thumbnail": "https://play-lh.googleusercontent.com/MdtXwEOt43tY6GV3-IHAwhdmoW-jY4B1rqvA0m1Yj89Bj4et8FfWGL3cCt_lkDvWbWk",
+    "url": "./games/Baby Sniper in Vietnam/index.html",
     "vip": false
   }
 ]
