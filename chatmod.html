@@ -270,10 +270,46 @@ body{
 
 }
 
+
+/* Shared Iridium dark Emerald theme */
+:root{color-scheme:dark;--bg:#0b100e;--panel:#111a16;--panel-2:#17231d;--panel-3:#1d2d24;--line:#2b4335;--border:#2b4335;--text:#e8f2eb;--muted:#9aafa1;--accent:#35c879;--accent-strong:#1fa85f;--danger:#e05b63;--warning:#e6b85c;--shadow:0 14px 36px rgba(0,0,0,.28)}
+*{box-sizing:border-box}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+body{font-family:Inter,Segoe UI,Arial,sans-serif!important}
+body:before{pointer-events:none}
+.container,.wrap,.panel,.sidebar,.main,.card,.modal,.dialog,.content,.chat-container,.chat-panel,.server-box,.stats,.stat,.chat-list,.chat-item,.toolbar,.header,.topbar,.notice,.group-list,#groupList,.messages,#messages,#callMessages,.captions,.tile,.bubble,.msg,.empty,.section,.tab-content,.settings-panel,.user-card,.report-card,.log-card{background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+.container,.wrap{box-shadow:var(--shadow)}
+input,textarea,select,button{font:inherit}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{background:#0b1410!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:10px 12px!important;outline:none}
+input::placeholder,textarea::placeholder{color:#789083!important}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(53,200,121,.13)!important}
+input[type=file]{color:var(--muted)!important;max-width:100%}
+button,.button,a.button{background:#1b2b22!important;color:var(--text)!important;border:1px solid #355340!important;border-radius:8px!important;padding:9px 13px!important;transition:background .15s,border-color .15s,transform .15s}
+button:hover,.button:hover{background:#263c2e!important;border-color:var(--accent)!important}
+button:active{transform:translateY(1px)}
+button.primary,.primary,button.success,.success{background:#176b3d!important;border-color:#258b54!important;color:#fff!important}
+button.primary:hover,.primary:hover,button.success:hover,.success:hover{background:#20834d!important}
+button.danger,.danger,.delete-btn{background:#54252a!important;border-color:#853940!important;color:#ffe9e9!important}
+button.warning,.warning{background:#51401f!important;border-color:#80652b!important;color:#fff1ce!important}
+a{color:#70dfa0!important}a:hover{color:#a4f0bf!important}
+h1,h2,h3,h4,h5,b,strong,label,th{color:var(--text)}
+p,small,.muted,.meta,.description,.subtext,.help-text{color:var(--muted)!important}
+hr{border:0;border-top:1px solid var(--line)}
+table{border-color:var(--line)!important;color:var(--text)!important}th{background:#1b2b22!important}td{border-color:var(--line)!important}
+tr:nth-child(even){background:#121d17!important}
+.msg,.bubble{background:#192820!important;border:1px solid #2b4335!important;color:var(--text)!important;border-radius:12px!important}
+.msg.me,.bubble.mine,.me{background:#17432c!important;border-color:#286c45!important;color:#effff4!important}
+.msg.other,.other{background:#17231d!important;color:var(--text)!important}
+#messages,.messages,#callMessages{background:#0b1410!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.chat-title,.chat-head,.topline,.toolbar,.header{border-color:var(--line)!important}
+.notice{background:#332b17!important;color:#ffe8ad!important;border:1px solid #74602b!important}
+.status,.pill,.badge,.tag{background:#193525!important;color:#9ce8b7!important;border:1px solid #315d40!important;border-radius:999px}
+.active,.selected,.chat-item.active{background:#1d3828!important;border-color:var(--accent)!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0b100e}::-webkit-scrollbar-thumb{background:#304638;border-radius:10px;border:2px solid #0b100e}::-webkit-scrollbar-thumb:hover{background:#42664e}
+@media(max-width:650px){body{padding:8px!important}.container,.wrap{padding:12px!important}}
+
 </style>
 </head>
-
-<script type="module" src="./js/session.js"></script>
 
 <body>
 
@@ -345,6 +381,18 @@ body{
 
     </div>
 
+
+    <div class="toolbar" style="border-top:1px solid var(--border);">
+      <input id="moderationUser" placeholder="Username to moderate">
+      <select id="moderationDuration"><option value="600000">10 minutes</option><option value="3600000">1 hour</option><option value="86400000">24 hours</option><option value="604800000">7 days</option><option value="0">Until lifted</option></select>
+      <input id="moderationReason" placeholder="Reason required">
+      <button class="warning" id="warnUser">Warn</button><button class="warning" id="muteUser">Mute</button><button class="success" id="unmuteUser">Unmute</button><button class="danger" id="banUser">Suspend</button><button class="success" id="unbanUser">Restore</button>
+    </div>
+    <div style="padding:15px;background:#151922;border-top:1px solid var(--border);max-height:260px;overflow:auto;">
+      <b>Open user reports</b><button class="primary" id="refreshReports">Refresh reports</button><div id="reportQueue" style="margin-top:10px;"></div>
+      <b style="display:block;margin-top:14px;">Moderator case note</b><input id="caseNoteTarget" placeholder="Username / case reference"><input id="caseNoteText" placeholder="Internal note"><button class="primary" id="saveCaseNote">Save note</button>
+    </div>
+
     <div class="server-box">
 
       <input
@@ -362,504 +410,29 @@ body{
 </div>
 
 <script type="module">
-
-import { db } from "./js/firebase.js";
-
-import {
-  collection,
-  getDocs,
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  addDoc
-}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* ================= ACCESS ================= */
-
-const role = localStorage.getItem("role");
-
-if(role !== "admin" && role !== "mod"){
-
-  alert("Access denied");
-
-  location.href = "index.html";
-
-  throw new Error("Moderator access required");
-}
-
-/* ================= ELEMENTS ================= */
-
-const chatList =
-  document.getElementById("chatList");
-
-const messagesDiv =
-  document.getElementById("messages");
-
-/* ================= STATE ================= */
-
-let currentChat = null;
-let currentMessages = [];
-let currentChatElement = null;
-
-/* ================= LOGGING ================= */
-
-async function logAction(type,details){
-
-  try{
-
-    await addDoc(collection(db,"adminLogs"),{
-      type,
-      details,
-      moderator:
-        localStorage.getItem("username")
-        || "Unknown",
-      timestamp:Date.now()
-    });
-
-  }catch(err){
-    console.error(err);
-  }
-}
-
-/* ================= LOAD CHATS ================= */
-
-async function loadChats(){
-
-  chatList.innerHTML = "";
-
-  try{
-
-    const snap =
-      await getDocs(collection(db,"chats"));
-
-    document.getElementById("chatCount")
-      .textContent = snap.size;
-
-    if(snap.empty){
-
-      chatList.innerHTML = `
-        <div class="empty">
-          No chats found.
-        </div>
-      `;
-
-      return;
-    }
-
-    snap.forEach(docSnap=>{
-
-      const div =
-        document.createElement("div");
-
-      div.className = "chat-item";
-
-      div.innerHTML = `
-        <b>${escapeHtml(docSnap.id)}</b>
-      `;
-
-      div.onclick = ()=>{
-
-        if(currentChatElement){
-          currentChatElement.classList.remove("active");
-        }
-
-        div.classList.add("active");
-
-        currentChatElement = div;
-
-        loadChat(docSnap.id);
-      };
-
-      chatList.appendChild(div);
-
-    });
-
-  }catch(err){
-
-    console.error(err);
-
-    chatList.innerHTML = `
-      <div class="empty">
-        Failed to load chats.
-      </div>
-    `;
-  }
-}
-
-/* ================= LOAD CHAT ================= */
-
-async function loadChat(chatId){
-
-  currentChat = chatId;
-
-  try{
-
-    const ref = doc(db,"chats",chatId);
-
-    const snap = await getDoc(ref);
-
-    if(!snap.exists()) return;
-
-    const data = snap.data();
-
-    currentMessages = data.messages || [];
-
-    document.getElementById("selectedCount")
-      .textContent = "1";
-
-    document.getElementById("msgCount")
-      .textContent = currentMessages.length;
-
-    renderMessages();
-
-  }catch(err){
-
-    console.error(err);
-
-    messagesDiv.innerHTML = `
-      <div class="empty">
-        Failed to load chat.
-      </div>
-    `;
-  }
-}
-
-/* ================= RENDER ================= */
-
-function renderMessages(){
-
-  const userFilter =
-    document.getElementById("userSearch")
-    .value
-    .toLowerCase();
-
-  const msgFilter =
-    document.getElementById("msgSearch")
-    .value
-    .toLowerCase();
-
-  messagesDiv.innerHTML = "";
-
-  let visible = 0;
-
-  currentMessages.forEach((msg,index)=>{
-
-    if(
-      userFilter &&
-      !String(msg.from || "")
-      .toLowerCase()
-      .includes(userFilter)
-    ) return;
-
-    if(
-      msgFilter &&
-      !String(msg.text || "")
-      .toLowerCase()
-      .includes(msgFilter)
-    ) return;
-
-    visible++;
-
-    let mediaHTML = "";
-
-    if(msg.media){
-
-      if(msg.media.startsWith("data:image")){
-
-        mediaHTML = `
-          <img src="${msg.media}">
-        `;
-
-      }else{
-
-        mediaHTML = `
-          <a href="${msg.media}" target="_blank">
-            📎 Open File
-          </a>
-        `;
-      }
-    }
-
-    const div =
-      document.createElement("div");
-
-    div.className =
-      msg.from === "Server"
-      ? "message server-msg"
-      : "message";
-
-    div.innerHTML = `
-      <div class="meta">
-
-        <b>
-          ${escapeHtml(msg.from || "Unknown")}
-        </b>
-
-        <br>
-
-        ${new Date(msg.time).toLocaleString()}
-
-      </div>
-
-      <div>
-        ${escapeHtml(msg.text || "")}
-      </div>
-
-      ${mediaHTML}
-
-      <div class="actions">
-
-        <button
-          class="primary"
-          onclick="editMsg(${index})">
-          Edit
-        </button>
-
-        <button
-          class="danger"
-          onclick="deleteMsg(${index})">
-          Delete
-        </button>
-
-      </div>
-    `;
-
-    messagesDiv.appendChild(div);
-
-  });
-
-  if(visible === 0){
-
-    messagesDiv.innerHTML = `
-      <div class="empty">
-        No messages match filters.
-      </div>
-    `;
-  }
-}
-
-/* ================= EDIT ================= */
-
-window.editMsg = async function(index){
-
-  const newText = prompt(
-    "Edit message",
-    currentMessages[index].text || ""
-  );
-
-  if(newText === null) return;
-
-  currentMessages[index].text = newText;
-
-  await saveMessages();
-
-  await logAction(
-    "edit-message",
-    `Edited message in ${currentChat}`
-  );
-};
-
-/* ================= DELETE ================= */
-
-window.deleteMsg = async function(index){
-
-  if(!confirm("Delete this message?")) return;
-
-  currentMessages.splice(index,1);
-
-  await saveMessages();
-
-  await logAction(
-    "delete-message",
-    `Deleted message in ${currentChat}`
-  );
-};
-
-/* ================= SAVE ================= */
-
-async function saveMessages(){
-
-  if(!currentChat) return;
-
-  const ref = doc(db,"chats",currentChat);
-
-  await updateDoc(ref,{
-    messages:currentMessages
-  });
-
-  document.getElementById("msgCount")
-    .textContent = currentMessages.length;
-
-  renderMessages();
-}
-
-/* ================= CLEAR ================= */
-
-document.getElementById("clearChatBtn")
-.onclick = async ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  if(!confirm(
-    "Clear ALL messages in this chat?"
-  )) return;
-
-  currentMessages = [];
-
-  await saveMessages();
-
-  await logAction(
-    "clear-chat",
-    `Cleared ${currentChat}`
-  );
-
-  alert("Chat cleared.");
-};
-
-/* ================= DELETE CHAT ================= */
-
-document.getElementById("deleteChatBtn")
-.onclick = async ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  if(!confirm(
-    "Delete this ENTIRE chat?"
-  )) return;
-
-  await deleteDoc(doc(db,"chats",currentChat));
-
-  await logAction(
-    "delete-chat",
-    `Deleted ${currentChat}`
-  );
-
-  currentChat = null;
-  currentMessages = [];
-
-  messagesDiv.innerHTML = `
-    <div class="empty">
-      Chat deleted.
-    </div>
-  `;
-
-  loadChats();
-};
-
-/* ================= EXPORT ================= */
-
-document.getElementById("exportBtn")
-.onclick = ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  const blob = new Blob(
-    [JSON.stringify(currentMessages,null,2)],
-    {type:"application/json"}
-  );
-
-  const a =
-    document.createElement("a");
-
-  a.href =
-    URL.createObjectURL(blob);
-
-  a.download =
-    `${currentChat}-chatlog.json`;
-
-  a.click();
-};
-
-/* ================= SERVER MESSAGE ================= */
-
-document.getElementById("sendServer")
-.onclick = async ()=>{
-
-  if(!currentChat){
-
-    alert("Select a chat first.");
-
-    return;
-  }
-
-  const text =
-    document.getElementById("serverMessage")
-    .value
-    .trim();
-
-  if(!text) return;
-
-  currentMessages.push({
-    from:"Server",
-    text,
-    time:Date.now()
-  });
-
-  await saveMessages();
-
-  await logAction(
-    "server-message",
-    `Server message sent in ${currentChat}`
-  );
-
-  document.getElementById("serverMessage")
-    .value = "";
-};
-
-/* ================= FILTERS ================= */
-
-document.getElementById("userSearch")
-.addEventListener("input",renderMessages);
-
-document.getElementById("msgSearch")
-.addEventListener("input",renderMessages);
-
-/* ================= REFRESH ================= */
-
-document.getElementById("refreshChats")
-.onclick = loadChats;
-
-/* ================= HELPERS ================= */
-
-function escapeHtml(str){
-
-  return String(str)
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#039;");
-}
-
-/* ================= INIT ================= */
-
-loadChats();
-
-setInterval(()=>{
-
-  if(currentChat){
-    loadChat(currentChat);
-  }
-
-},3000);
-
+import {db} from "./js/firebase.js";
+import {collection,getDocs,doc,getDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,orderBy,limit,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const role=localStorage.getItem('role'),me=localStorage.getItem('username')||'Unknown';
+if(!['admin','mod'].includes(role)){alert('Access denied');location.href='index.html';throw new Error('Moderator access required')}
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentChat=null,currentMessages=[],currentChatElement=null,chatStop=null;
+async function logAction(type,details,target='System'){try{await addDoc(collection(db,'adminLogs'),{type,details,targetUser:target,moderator:me,timestamp:Date.now()})}catch(e){console.error('Audit log failed',e)}}
+async function loadChats(){const list=$('chatList');list.innerHTML='Loading chats…';try{const snap=await getDocs(collection(db,'chats'));$('chatCount').textContent=snap.size;list.innerHTML='';snap.forEach(s=>{const d=s.data(),el=document.createElement('div');el.className='chat-item'+(s.id===currentChat?' active':'');el.innerHTML='<b>'+esc(s.id)+'</b><div class="meta">'+esc(d.type||'chat')+' · '+((d.messages||[]).length)+' messages</div>';el.onclick=()=>{if(currentChatElement)currentChatElement.classList.remove('active');el.classList.add('active');currentChatElement=el;loadChat(s.id)};list.append(el)});if(snap.empty)list.textContent='No chats found.'}catch(e){console.error(e);list.textContent='Failed to load chats. Check permissions.'}}
+async function loadChat(id){currentChat=id;if(chatStop){chatStop();chatStop=null}const r=doc(db,'chats',id);try{const snap=await getDoc(r);if(!snap.exists())return;currentMessages=snap.data().messages||[];$('selectedCount').textContent='1';$('msgCount').textContent=currentMessages.length;renderMessages();chatStop=onSnapshot(r,s=>{if(!s.exists()){currentMessages=[];$('messages').textContent='Chat deleted.';return}currentMessages=s.data().messages||[];$('msgCount').textContent=currentMessages.length;renderMessages()},console.error)}catch(e){console.error(e);$('messages').textContent='Failed to load chat.'}}
+function renderMessages(){const uf=$('userSearch').value.toLowerCase(),mf=$('msgSearch').value.toLowerCase(),box=$('messages');box.innerHTML='';let shown=0;currentMessages.forEach((m,i)=>{if(uf&&!String(m.from||'').toLowerCase().includes(uf))return;if(mf&&!String(m.text||'').toLowerCase().includes(mf))return;shown++;const el=document.createElement('div');el.className='message'+(m.from==='Server'?' server-msg':'');let media='';if(m.media){if((m.mediaType||'').startsWith('image/'))media='<img src="'+esc(m.media)+'" alt="attachment">';else media='<a href="'+esc(m.media)+'" target="_blank" rel="noopener">Open attachment</a>'}el.innerHTML='<div class="meta"><b>'+esc(m.from||'Unknown')+'</b><br>'+(m.time?new Date(m.time).toLocaleString():'')+'</div><div>'+esc(m.text||'')+'</div>'+media+'<div class="actions"><button class="primary" data-edit="'+i+'">Edit</button><button class="danger" data-delete="'+i+'">Delete</button><button data-user="'+esc(m.from||'')+'">Moderate sender</button></div>';el.querySelector('[data-edit]').onclick=()=>editMsg(i);el.querySelector('[data-delete]').onclick=()=>deleteMsg(i);el.querySelector('[data-user]').onclick=()=>{$('moderationUser').value=m.from||''};box.append(el)});if(!shown)box.innerHTML='<div class="empty">No messages match filters.</div>'}
+async function saveMessages(){if(!currentChat)return;await updateDoc(doc(db,'chats',currentChat),{messages:currentMessages,updated:Date.now()});$('msgCount').textContent=currentMessages.length;renderMessages()}
+async function editMsg(i){const val=prompt('Edit message',currentMessages[i]?.text||'');if(val===null)return;currentMessages[i].text=val;try{await saveMessages();await logAction('edit-message','Edited message in '+currentChat,currentMessages[i]?.from); }catch(e){alert('Could not save message.');console.error(e)}}
+async function deleteMsg(i){if(!confirm('Delete this message?'))return;const target=currentMessages[i]?.from;currentMessages.splice(i,1);try{await saveMessages();await logAction('delete-message','Deleted message in '+currentChat,target)}catch(e){alert('Could not delete message.');console.error(e)}}
+$('clearChatBtn').onclick=async()=>{if(!currentChat)return alert('Select a chat first.');if(!confirm('Clear all messages in this chat?'))return;currentMessages=[];try{await saveMessages();await logAction('clear-chat','Cleared '+currentChat);alert('Chat cleared.')}catch(e){alert('Could not clear chat.')}};
+$('deleteChatBtn').onclick=async()=>{if(role!=='admin')return alert('Only administrators can delete entire chats.');if(!currentChat||!confirm('Delete this entire chat?'))return;try{await deleteDoc(doc(db,'chats',currentChat));await logAction('delete-chat','Deleted '+currentChat);currentChat=null;currentMessages=[];if(chatStop)chatStop();$('messages').innerHTML='<div class="empty">Chat deleted.</div>';loadChats()}catch(e){alert('Could not delete chat.')}};
+$('exportBtn').onclick=()=>{if(!currentChat)return alert('Select a chat first.');const blob=new Blob([JSON.stringify({chatId:currentChat,messages:currentMessages},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=currentChat+'-chatlog.json';a.click();URL.revokeObjectURL(url)};
+$('sendServer').onclick=async()=>{if(!currentChat)return alert('Select a chat first.');const text=$('serverMessage').value.trim();if(!text)return;currentMessages.push({from:'Server',text,time:Date.now()});try{await saveMessages();await logAction('server-message','Server message sent in '+currentChat);$('serverMessage').value=''}catch(e){alert('Could not post server message.')}};
+async function moderate(action){const user=$('moderationUser').value.trim(),reason=$('moderationReason').value.trim();if(!user||!reason)return alert('Enter a username and a reason.');const r=doc(db,'userModeration',user),s=await getDoc(r),old=s.exists()?s.data():{},duration=Number($('moderationDuration').value),until=duration?Date.now()+duration:null;let patch={updated:Date.now(),updatedBy:me,lastReason:reason};if(action==='warn')patch.warningCount=(old.warningCount||0)+1;if(action==='mute')Object.assign(patch,{mutedUntil:until,muteReason:reason});if(action==='unmute')Object.assign(patch,{mutedUntil:null,muteReason:''});if(action==='ban')Object.assign(patch,{banned:true,banReason:reason});if(action==='unban')Object.assign(patch,{banned:false,banReason:''});try{await setDoc(r,patch,{merge:true});await addDoc(collection(db,'chatModeration'),{action,targetUser:user,reason,moderator:me,duration,created:Date.now()});await logAction(action,reason,user);alert('Moderation action saved.')}catch(e){console.error(e);alert('Moderation action failed. Check Firestore rules.')}}
+$('warnUser').onclick=()=>moderate('warn');$('muteUser').onclick=()=>moderate('mute');$('unmuteUser').onclick=()=>moderate('unmute');$('banUser').onclick=()=>moderate('ban');$('unbanUser').onclick=()=>moderate('unban');
+async function loadReports(){const box=$('reportQueue');box.innerHTML='Loading reports…';try{const s=await getDocs(query(collection(db,'chatReports'),orderBy('created','desc'),limit(75)));box.innerHTML='';let open=0;s.forEach(d=>{const x=d.data();if(x.status!=='resolved')open++;const el=document.createElement('div');el.className='chat-item';el.innerHTML='<b>'+esc(x.reportedUser||'Unknown')+'</b><div class="meta">'+esc(x.reason||'No reason')+' · '+esc(x.reporter||'')+'</div><div>'+esc(x.messageText||'')+'</div><button class="success">Resolve</button><button>Moderate user</button>';const [resolve,mod]=el.querySelectorAll('button');resolve.onclick=async()=>{await updateDoc(doc(db,'chatReports',d.id),{status:'resolved',resolvedBy:me,resolvedAt:Date.now()});await logAction('resolve-report','Resolved report '+d.id,x.reportedUser);loadReports()};mod.onclick=()=>{$('moderationUser').value=x.reportedUser||''};box.append(el)});$('selectedCount').textContent=$('selectedCount').textContent||'0';if(!open&&s.empty)box.textContent='No reports.'}catch(e){console.error(e);box.textContent='Unable to load reports.'}}
+$('refreshReports').onclick=loadReports;$('saveCaseNote').onclick=async()=>{const target=$('caseNoteTarget').value.trim(),note=$('caseNoteText').value.trim();if(!target||!note)return alert('Enter a target and note.');try{await addDoc(collection(db,'chatModeratorNotes'),{target,note,moderator:me,created:Date.now()});await logAction('case-note',note,target);$('caseNoteText').value='';alert('Note saved.')}catch(e){alert('Could not save note.')}};
+$('userSearch').addEventListener('input',renderMessages);$('msgSearch').addEventListener('input',renderMessages);$('refreshChats').onclick=loadChats;
+loadChats();loadReports();
 </script>
 
 </body>

@@ -299,6 +299,44 @@ button.success{
     display:none;
   }
 }
+
+/* Shared Iridium dark Emerald theme */
+:root{color-scheme:dark;--bg:#0b100e;--panel:#111a16;--panel-2:#17231d;--panel-3:#1d2d24;--line:#2b4335;--border:#2b4335;--text:#e8f2eb;--muted:#9aafa1;--accent:#35c879;--accent-strong:#1fa85f;--danger:#e05b63;--warning:#e6b85c;--shadow:0 14px 36px rgba(0,0,0,.28)}
+*{box-sizing:border-box}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+body{font-family:Inter,Segoe UI,Arial,sans-serif!important}
+body:before{pointer-events:none}
+.container,.wrap,.panel,.sidebar,.main,.card,.modal,.dialog,.content,.chat-container,.chat-panel,.server-box,.stats,.stat,.chat-list,.chat-item,.toolbar,.header,.topbar,.notice,.group-list,#groupList,.messages,#messages,#callMessages,.captions,.tile,.bubble,.msg,.empty,.section,.tab-content,.settings-panel,.user-card,.report-card,.log-card{background-color:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+.container,.wrap{box-shadow:var(--shadow)}
+input,textarea,select,button{font:inherit}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{background:#0b1410!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:10px 12px!important;outline:none}
+input::placeholder,textarea::placeholder{color:#789083!important}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(53,200,121,.13)!important}
+input[type=file]{color:var(--muted)!important;max-width:100%}
+button,.button,a.button{background:#1b2b22!important;color:var(--text)!important;border:1px solid #355340!important;border-radius:8px!important;padding:9px 13px!important;transition:background .15s,border-color .15s,transform .15s}
+button:hover,.button:hover{background:#263c2e!important;border-color:var(--accent)!important}
+button:active{transform:translateY(1px)}
+button.primary,.primary,button.success,.success{background:#176b3d!important;border-color:#258b54!important;color:#fff!important}
+button.primary:hover,.primary:hover,button.success:hover,.success:hover{background:#20834d!important}
+button.danger,.danger,.delete-btn{background:#54252a!important;border-color:#853940!important;color:#ffe9e9!important}
+button.warning,.warning{background:#51401f!important;border-color:#80652b!important;color:#fff1ce!important}
+a{color:#70dfa0!important}a:hover{color:#a4f0bf!important}
+h1,h2,h3,h4,h5,b,strong,label,th{color:var(--text)}
+p,small,.muted,.meta,.description,.subtext,.help-text{color:var(--muted)!important}
+hr{border:0;border-top:1px solid var(--line)}
+table{border-color:var(--line)!important;color:var(--text)!important}th{background:#1b2b22!important}td{border-color:var(--line)!important}
+tr:nth-child(even){background:#121d17!important}
+.msg,.bubble{background:#192820!important;border:1px solid #2b4335!important;color:var(--text)!important;border-radius:12px!important}
+.msg.me,.bubble.mine,.me{background:#17432c!important;border-color:#286c45!important;color:#effff4!important}
+.msg.other,.other{background:#17231d!important;color:var(--text)!important}
+#messages,.messages,#callMessages{background:#0b1410!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.chat-title,.chat-head,.topline,.toolbar,.header{border-color:var(--line)!important}
+.notice{background:#332b17!important;color:#ffe8ad!important;border:1px solid #74602b!important}
+.status,.pill,.badge,.tag{background:#193525!important;color:#9ce8b7!important;border:1px solid #315d40!important;border-radius:999px}
+.active,.selected,.chat-item.active{background:#1d3828!important;border-color:var(--accent)!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0b100e}::-webkit-scrollbar-thumb{background:#304638;border-radius:10px;border:2px solid #0b100e}::-webkit-scrollbar-thumb:hover{background:#42664e}
+@media(max-width:650px){body{padding:8px!important}.container,.wrap{padding:12px!important}}
+
 </style>
 </head>
 
@@ -374,6 +412,8 @@ button.success{
         <h4>Critical Incidents</h4>
         <div class="value" id="criticalIncidentCount">0</div>
       </div>
+      <div class="card"><h4>Open Chat Reports</h4><div class="value" id="openChatReports">0</div></div>
+      <div class="card"><h4>Active Restrictions</h4><div class="value" id="activeRestrictions">0</div></div>
 
     </div>
 
@@ -439,6 +479,16 @@ button.success{
 
     </div>
 
+    <div class="box" style="margin-top:20px;">
+      <h3>Advanced User Moderation</h3>
+      <p style="color:var(--muted);">Apply warnings, timed mutes, chat restrictions, and account suspensions. Actions are recorded in the moderation and admin logs.</p>
+      <div class="grid">
+        <div><input id="modTarget" placeholder="Exact username"><select id="modDuration"><option value="600000">10 minutes</option><option value="3600000">1 hour</option><option value="86400000">24 hours</option><option value="604800000">7 days</option><option value="0">Until lifted</option></select></div>
+        <div><textarea id="modReason" rows="3" placeholder="Reason required"></textarea><button class="warning" id="adminWarn">Warn</button><button class="warning" id="adminMute">Mute</button><button class="success" id="adminUnmute">Unmute</button><button class="danger" id="adminSuspend">Suspend</button><button class="success" id="adminRestore">Restore</button><button class="danger" id="adminDisableChat">Disable chat</button><button class="success" id="adminEnableChat">Enable chat</button></div>
+      </div>
+      <h3 style="margin-top:16px;">Recent User Reports</h3><div id="adminChatReports">Loading reports…</div>
+    </div>
+
     <div class="box incident-box">
       <h3>Recent Incident Reports</h3>
 
@@ -476,6 +526,7 @@ import {
   updateDoc,
   doc,
   getDoc,
+  setDoc,
   query,
   orderBy,
   limit
@@ -925,6 +976,13 @@ window.toggleLock = async (id,state)=>{
       locked:!state,
       lockReason:!state ? reason : ""
     });
+    if(user?.username){
+      await setDoc(doc(db,"userModeration",user.username),{
+        accountDisabled:!state,
+        disableReason:!state ? reason : "",
+        updated:Date.now(),updatedBy:localStorage.getItem("username") || "Unknown"
+      },{merge:true});
+    }
 
     await logAction(
       !state ? "lock" : "unlock",
@@ -1031,11 +1089,45 @@ function escapeHtml(str){
     .replace(/'/g,"&#039;");
 }
 
+/* ================= ADVANCED CHAT MODERATION ================= */
+async function adminModerationLog(action,target,reason){
+  await addDoc(collection(db,"adminLogs"),{type:action,targetUser:target,details:reason,adminUser:localStorage.getItem("username")||"Unknown",timestamp:Date.now(),severity:["suspend","disable-chat"].includes(action)?"high":"medium"});
+}
+async function applyAdminModeration(action){
+  const target=document.getElementById("modTarget").value.trim();
+  const reason=document.getElementById("modReason").value.trim();
+  if(!target||!reason)return toast("Enter a username and reason","error");
+  const ref=doc(db,"userModeration",target),snap=await getDoc(ref),old=snap.exists()?snap.data():{};
+  const duration=Number(document.getElementById("modDuration").value),until=duration?Date.now()+duration:null;
+  const patch={updated:Date.now(),updatedBy:localStorage.getItem("username")||"Unknown",lastReason:reason};
+  if(action==="warn")patch.warningCount=(old.warningCount||0)+1;
+  if(action==="mute")Object.assign(patch,{mutedUntil:until,muteReason:reason});
+  if(action==="unmute")Object.assign(patch,{mutedUntil:null,muteReason:""});
+  if(action==="suspend")Object.assign(patch,{banned:true,banReason:reason});
+  if(action==="restore")Object.assign(patch,{banned:false,banReason:"",accountDisabled:false,disableReason:""});
+  if(action==="disable-chat")Object.assign(patch,{chatDisabled:true,chatDisabledReason:reason});
+  if(action==="enable-chat")Object.assign(patch,{chatDisabled:false,chatDisabledReason:""});
+  try{await setDoc(ref,patch,{merge:true});await addDoc(collection(db,"chatModeration"),{action,targetUser:target,reason,moderator:localStorage.getItem("username")||"Unknown",duration,created:Date.now()});await adminModerationLog(action,target,reason);toast("Moderation action saved","success");loadModerationOverview()}catch(e){console.error(e);toast("Moderation action failed. Check Firestore rules.","error")}
+}
+async function loadModerationOverview(){
+  try{
+    const [reports,restrictions]=await Promise.all([getDocs(query(collection(db,"chatReports"),orderBy("created","desc"),limit(50))),getDocs(collection(db,"userModeration"))]);
+    const open=reports.docs.filter(d=>d.data().status!=="resolved");
+    const active=restrictions.docs.filter(d=>{const x=d.data();return x.banned||x.accountDisabled||x.chatDisabled||(x.mutedUntil&&x.mutedUntil>Date.now())});
+    document.getElementById("openChatReports").textContent=open.length;document.getElementById("activeRestrictions").textContent=active.length;
+    const box=document.getElementById("adminChatReports");box.innerHTML="";
+    if(!open.length){box.textContent="No open chat reports.";return}
+    open.slice(0,20).forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="report";el.style.cssText="background:#111827;border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0";el.innerHTML=`<b>${escapeHtml(x.reportedUser||"Unknown")}</b> · ${escapeHtml(x.reason||"No reason")}<br><span style="color:var(--muted);font-size:12px">Reporter: ${escapeHtml(x.reporter||"Unknown")} · ${escapeHtml(x.chatId||"")}</span><p>${escapeHtml(x.messageText||"")}</p><button class="success">Resolve report</button><button>Moderate user</button>`;const [resolve,mod]=el.querySelectorAll("button");resolve.onclick=async()=>{await updateDoc(doc(db,"chatReports",d.id),{status:"resolved",resolvedBy:localStorage.getItem("username")||"Unknown",resolvedAt:Date.now()});await adminModerationLog("resolve-report",x.reportedUser||"Unknown","Resolved report "+d.id);loadModerationOverview()};mod.onclick=()=>{document.getElementById("modTarget").value=x.reportedUser||"";document.getElementById("modReason").focus()};box.append(el)});
+  }catch(e){console.error("Moderation overview:",e);document.getElementById("adminChatReports").textContent="Could not load reports. Verify Firestore rules and indexes."}
+}
+[ ["adminWarn","warn"],["adminMute","mute"],["adminUnmute","unmute"],["adminSuspend","suspend"],["adminRestore","restore"],["adminDisableChat","disable-chat"],["adminEnableChat","enable-chat"] ].forEach(([id,action])=>document.getElementById(id).addEventListener("click",()=>applyAdminModeration(action)));
+
 /* ================= INIT ================= */
 window.addEventListener("DOMContentLoaded",()=>{
 
   loadUsers();
   loadIncidentReports();
+  loadModerationOverview();
 
   document
     .getElementById("userSearch")
