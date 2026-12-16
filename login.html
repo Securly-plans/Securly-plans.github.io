@@ -84,8 +84,13 @@ button {
 
 .signup {
   background: #eee;
-  color: #444;
-  cursor: not-allowed;
+  color: #333;
+  cursor: pointer;
+  border: 1px solid #ddd;
+}
+
+.signup:hover {
+  background: #e2e2e2;
 }
 
 /* TOAST SYSTEM */
@@ -145,12 +150,12 @@ button {
 
   <button class="login" id="loginBtn">Login</button>
 
-  <button class="signup" id="signupBtn" disabled>
-    Invite only system
+  <button class="signup" id="signupBtn" type="button">
+    Create Account
   </button>
 
   <div class="note">
-    Need access? Contact an admin.
+    New to Emerald? Enter a username and password, then select Create Account.
   </div>
 
 </div>
