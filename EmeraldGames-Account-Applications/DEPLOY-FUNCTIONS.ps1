@@ -44,10 +44,10 @@ try {
   & npm install --prefix '.\functions'
   if ($LASTEXITCODE -ne 0) { throw 'npm install failed.' }
 
-  $selectors = ($functionNames | ForEach-Object { "functions:" + $codebase + ":" + $_ }) -join ','
+  $selector = "functions:$codebase"
   Write-Host "Deploying the Emerald Games Functions codebase to '$project'..." -ForegroundColor Cyan
   Write-Host "Deployment is isolated to codebase '$codebase' to avoid replacing unrelated Functions." -ForegroundColor DarkCyan
-  & firebase deploy --project $project --only $selectors
+  & firebase deploy --project $project --only $selector
   if ($LASTEXITCODE -ne 0) {
     throw 'Firebase deployment failed. Review the first Firebase CLI error above.'
   }
