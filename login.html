@@ -93,6 +93,47 @@ button {
   background: #e2e2e2;
 }
 
+.request-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e5e5;
+  text-align: left;
+}
+
+.request-panel label {
+  display: block;
+  margin: 4px 0 6px;
+  color: #444;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.request-panel textarea {
+  width: 100%;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.request-panel textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.request-panel .note {
+  margin: 7px 0 2px;
+  line-height: 1.4;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 /* TOAST SYSTEM */
 #toastContainer {
   position: fixed;
@@ -151,11 +192,19 @@ button {
   <button class="login" id="loginBtn">Login</button>
 
   <button class="signup" id="signupBtn" type="button">
-    Create Account
+    Request an Account
   </button>
 
+  <div id="requestPanel" class="request-panel" hidden>
+    <label for="requestReason">Why would you like an Emerald Games account?</label>
+    <textarea id="requestReason" maxlength="600" placeholder="Briefly explain what you would use Emerald Games for."></textarea>
+    <div class="note">Your request must be reviewed by an administrator. You cannot sign in until it is approved.</div>
+    <button class="login" id="requestSubmitBtn" type="button">Submit Account Request</button>
+    <button class="signup" id="cancelRequestBtn" type="button">Cancel</button>
+  </div>
+
   <div class="note">
-    New to Emerald? Enter a username and password, then select Create Account.
+    Already requested access? Enter your username and password to check whether your account has been approved.
   </div>
 
 </div>
