@@ -340,7 +340,7 @@ try {
   console.error(e);
   showToast("Fatal error loading app", "error");
 
-  if (isLoggedIn()) redirectHome();
+  if (isLoggedIn() && !window.accountRequestMode) redirectHome();
 }
 
 </script>
