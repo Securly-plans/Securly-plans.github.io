@@ -84,6 +84,12 @@ async function requestAccount(username, password, reason) {
             lastUpdated: now
         });
 
+        // Ensure a request submission never leaves a stale authenticated session.
+        localStorage.removeItem("loggedIn");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+        localStorage.removeItem("userID");
+
         document.getElementById("accountRequestForm")?.reset();
         const modal = document.getElementById("requestModal");
         if (modal) modal.hidden = true;
