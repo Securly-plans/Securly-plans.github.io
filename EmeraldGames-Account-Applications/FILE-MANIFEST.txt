@@ -1,27 +1,25 @@
-EMERALD GAMES ACCOUNT APPLICATIONS — REBUILT PACKAGE
-
-public/
-  account-application.html       Redesigned public application form
-  application-status.html        Redesigned private status lookup
-  admin-applications.html        Redesigned staff review dashboard
-  account-application.js         JSON HTTP client using existing firebase-config.js
-  emerald-applications.css       Shared responsive styling
+EMERALD GAMES ACCOUNT APPLICATIONS — PACKAGE MANIFEST
 
 functions/
-  index.js                       Versioned v2 HTTPS endpoints with Firebase CORS middleware + scheduled approval
-  package.json                   Node.js 22 Functions dependencies
+  index.js                       v2 HTTP endpoints; explicit OPTIONS/CORS; staff checks; review; auto-approval
+  package.json                   Node.js 22 runtime and Firebase Admin/Functions dependencies
 
-firestore.rules.snippet          Server-only application and audit collections
-firestore.indexes.json           Composite indexes for application queries
-README-INSTALL.txt               Merge, deploy, CORS test and verification steps
-DEPLOY-FUNCTIONS.ps1             Deploy only new endpoints and verify CORS preflight
+public/
+  account-application.html       Public registration request form
+  application-status.html        Private application status lookup
+  admin-applications.html        Staff review dashboard; removes URL query parameters
+  account-application.js         Browser client for the versioned HTTP endpoints
+  emerald-applications.css       Shared Emerald login-inspired styling
 
-Backend project: securly-plans-main
-Functions region: us-central1
+DEPLOY-FUNCTIONS.ps1             Deploy and live-check the versioned Functions
+firestore.rules.snippet          Server-only rules for applications and audit logs
+firestore.indexes.json            Required composite indexes
+README-INSTALL.txt                Installation, deployment, migration and troubleshooting guide
+
+Firebase project: securly-plans-main
+Region: us-central1
 Allowed production origin: https://securly-plans.monroecorp.org
 
-The revised browser client calls new, versioned HTTP JSON endpoint names. It does
-not call the old callable endpoint names, so the previous functions can remain
-available during migration. Firebase Functions v2 CORS middleware handles OPTIONS.
-The existing js/firebase-config.js is reused; no duplicate Firebase config is
-included. No GitHub repository changes or commits were made.
+The existing js/firebase-config.js is reused. No duplicate Firebase configuration
+or firebase-messaging.js is included. This source package must be deployed to
+Firebase and published to the website before it becomes active.

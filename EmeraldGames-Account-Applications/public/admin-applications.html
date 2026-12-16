@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#181d16">
   <title>Emerald | Application Review</title>
+  <script>
+    // This admin page never accepts credentials in the URL. Remove query strings
+    // immediately so accidental URL parameters are not left in browser history.
+    if (window.location.search) {
+      window.history.replaceState(null, document.title, window.location.pathname + window.location.hash);
+    }
+  </script>
   <link rel="stylesheet" href="emerald-applications.css?v=emerald-login-style-20261216">
 </head>
 <body>
@@ -70,6 +77,6 @@
       <a href="account-application.html">Open public application page</a>
     </footer>
   </main>
-  <script type="module" src="account-application.js?v=eg-login-style-v1-20261216"></script>
+  <script type="module" src="account-application.js?v=eg-login-style-v2-20261216"></script>
 </body>
 </html>
