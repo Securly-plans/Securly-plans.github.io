@@ -1196,37 +1196,21 @@ async function loadAccountRequests(){
   if(!container)return;
   container.textContent="Loading account requests...";
 
+  if(localStorage.getItem("role")!=="admin"){
+    container.textContent="Access denied. Sign in with an Emerald Games Admin account to review requests.";
+    return;
+  }
+
   try{
-    const loadPending=()=>Promise.all([
-      getDocs(query(collection(db,"accountRequests"),where("status","==","pending"))),
-      getDocs(query(collection(db,"users"),where("accountStatus","==","pending")))
-    ]);
-    let [newRequests,legacyRequests]=await loadPending();
-
-    // Keep the seven-day automatic approval requested for the original workflow.
-    const now=Date.now(),sevenDays=7*24*60*60*1000;
-    for(const requestDoc of newRequests.docs){
-      const request=requestDoc.data();
-      const submitted=Number(request.requestSubmittedAt||request.created||0);
-      if(submitted && now-submitted>=sevenDays){
-        try{await approveNewAccountRequest(requestDoc,"automatic-seven-day");}
-        catch(error){console.warn("Seven-day request approval skipped:",error);}
-      }
-    }
-    for(const userDoc of legacyRequests.docs){
-      const request=userDoc.data();
-      const submitted=Number(request.requestSubmittedAt||request.created||0);
-      if(submitted && now-submitted>=sevenDays){
-        try{await approveLegacyPendingUser(userDoc,"automatic-seven-day");}
-        catch(error){console.warn("Legacy seven-day approval skipped:",error);}
-      }
-    }
-
-    [newRequests,legacyRequests]=await loadPending();
-    const items=[
-      ...newRequests.docs.map(d=>({id:d.id,source:"accountRequests",data:d.data()})),
-      ...legacyRequests.docs.map(d=>({id:d.id,source:"users",data:d.data()}))
-    ].sort((a,b)=>Number(a.data.requestSubmittedAt||a.data.created||0)-Number(b.data.requestSubmittedAt||b.data.created||0));
+    // This queue is intentionally limited to request documents. No users
+    // documents are created, unlocked, or auto-approved while loading it.
+    const pendingRequests=await getDocs(query(
+      collection(db,"accountRequests"),
+      where("status","==","pending")
+    ));
+    const items=pendingRequests.docs
+      .map(d=>({id:d.id,source:"accountRequests",data:d.data()}))
+      .sort((a,b)=>Number(a.data.requestSubmittedAt||a.data.created||0)-Number(b.data.requestSubmittedAt||b.data.created||0));
 
     if(count)count.textContent=String(items.length);
     container.replaceChildren();
@@ -1256,8 +1240,7 @@ async function loadAccountRequests(){
         if(!confirm(`Approve the Emerald Games account for ${request.username}?`))return;
         approveButton.disabled=true;denyButton.disabled=true;
         try{
-          if(item.source==="accountRequests")await approveNewAccountRequest({id:item.id,data:()=>request});
-          else await approveLegacyPendingUser({id:item.id});
+          await approveNewAccountRequest({id:item.id,data:()=>request});
           toast("Account approved. The user can now sign in.","success");
           await Promise.all([loadAccountRequests(),loadUsers()]);
         }catch(error){
