@@ -894,6 +894,7 @@ window.createUser = async ()=>{
   try{
     await addDoc(collection(db,"users"),{
       username,
+      usernameLower:username.toLowerCase(),
       passwordHash:await hashPassword(password),
       role:"user",
       locked:false,
@@ -930,6 +931,7 @@ window.saveUser = async (id)=>{
 
     const data = {
       username,
+      usernameLower:username.toLowerCase(),
       role,
       adminNotes:notes
     };
@@ -1321,6 +1323,8 @@ async function loadModerationOverview(){
 window.addEventListener("DOMContentLoaded",()=>{
 
   loadUsers();
+  loadAccountRequests();
+  document.getElementById("refreshAccountRequests")?.addEventListener("click",loadAccountRequests);
   loadIncidentReports();
   loadModerationOverview();
 
