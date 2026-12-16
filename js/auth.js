@@ -121,74 +121,15 @@ async function login(username, password) {
         let userDoc = userSnap.empty ? null : userSnap.docs[0];
         let data = userDoc ? userDoc.data() : null;
 
-        // New requests live outside users, so they cannot authenticate as accounts.
-        if (!userDoc) {
-            const requestSnap = await getDocs(query(
-                collection(db, "accountRequests"),
-                where("usernameLower", "==", username.toLowerCase())
-            ));
-            const requestDoc = requestSnap.docs.find(item => item.data().passwordHash === passwordHash);
-            if (!requestDoc) return alert("Invalid login");
-
-            const request = requestDoc.data();
-            if (request.status === "denied") return alert("Your Emerald Games account request was not approved.");
-            if (request.status !== "pending") return alert("Your account request has been processed. Please try signing in again.");
-
-            const submittedAt = Number(request.requestSubmittedAt || request.created || 0);
-            const sevenDays = 7 * 24 * 60 * 60 * 1000;
-            if (!submittedAt || Date.now() - submittedAt < sevenDays) {
-                return alert("Your account request is awaiting Emerald Games Admin approval. You cannot sign in yet.");
-            }
-
-            // Preserve the previously requested seven-day automatic approval.
-            const now = Date.now();
-            const userData = {
-                username: request.username,
-                usernameLower: request.usernameLower || String(request.username).toLowerCase(),
-                passwordHash,
-                role: "user",
-                locked: false,
-                accountStatus: "active",
-                reputation: 0,
-                created: Number(request.created || now),
-                approvedAt: now,
-                approvedBy: "automatic-seven-day",
-                lastUpdated: now
-            };
-            const createdUser = await addDoc(collection(db, "users"), userData);
-            await updateDoc(doc(db, "accountRequests", requestDoc.id), {
-                status: "approved",
-                passwordHash: null,
-                approvedAt: now,
-                approvedBy: "automatic-seven-day",
-                lastUpdated: now
-            });
-            userDoc = { id: createdUser.id };
-            data = userData;
-        }
-
-        // Older pending records created by the previous request implementation
-        // remain locked and are never treated as active before approval.
+        // Only a record in users can authenticate. Account requests are stored
+        // separately and are never promoted automatically, regardless of age.
+        if (!userDoc) return alert("Invalid login. If you submitted an account request, wait for an Emerald Games Admin to approve it.");
         if (data.accountStatus === "pending") {
-            const submittedAt = Number(data.requestSubmittedAt || data.created || 0);
-            const sevenDays = 7 * 24 * 60 * 60 * 1000;
-            if (submittedAt && Date.now() - submittedAt >= sevenDays) {
-                const approvedAt = Date.now();
-                await updateDoc(doc(db, "users", userDoc.id), {
-                    accountStatus: "active",
-                    locked: false,
-                    role: "user",
-                    approvedAt,
-                    approvedBy: "automatic-seven-day",
-                    lastUpdated: approvedAt
-                });
-                data.accountStatus = "active";
-                data.locked = false;
-            } else {
-                return alert("Your account request is awaiting Emerald Games Admin approval. You cannot sign in yet.");
-            }
+            return alert("Your account request is awaiting Emerald Games Admin approval. You cannot sign in yet.");
         }
-        if (data.accountStatus === "denied") return alert("Your Emerald Games account request was not approved.");
+        if (data.accountStatus === "denied") {
+            return alert("Your Emerald Games account request was not approved.");
+        }
         if (data.locked) return alert("Account locked");
         if (data.accountStatus && data.accountStatus !== "active") {
             return alert("Your account is not active yet. Please contact an Emerald Games Admin.");
