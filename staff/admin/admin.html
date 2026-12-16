@@ -162,8 +162,7 @@ import {
 } from "./js/auth.js";
 
 import {
-  loadUsers,
-  loadAccountRequests
+  loadUsers
 } from "./js/users.js";
 
 import {
@@ -181,9 +180,6 @@ document.getElementById("staffInfo")
 `${staff.name} (${staff.id})`;
 
 loadUsers();
-loadAccountRequests();
-document.getElementById("refreshRequestsButton")
-  ?.addEventListener("click", loadAccountRequests);
 loadIncidents();
 loadChats();
 
