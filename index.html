@@ -135,6 +135,44 @@ button {
   color: #444;
 }
 
+/* ACCOUNT REQUEST MODAL */
+.request-modal{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.76);
+}
+.request-dialog{
+  width:min(460px,100%);
+  max-height:calc(100vh - 40px);
+  overflow:auto;
+  padding:24px;
+  border-radius:14px;
+  border:1px solid rgba(80,200,120,.35);
+  border-top:5px solid var(--primary);
+  background:#222b20;
+  color:#f1f5ef;
+  text-align:left;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.request-dialog h3{margin:0 0 8px;color:var(--primary)}
+.request-dialog p{color:#d5dfd1;line-height:1.5;font-size:13px}
+.request-dialog label{display:block;margin-top:13px;color:#f1f5ef;font-size:13px;font-weight:bold}
+.request-dialog input,.request-dialog textarea{
+  width:100%;box-sizing:border-box;margin-top:7px;padding:11px;
+  border:1px solid #52634d;border-radius:8px;background:#131a12;color:#fff;
+  font:14px Arial,sans-serif;
+}
+.request-dialog textarea{min-height:90px;resize:vertical}
+.request-dialog input:focus,.request-dialog textarea:focus{outline:none;border-color:var(--primary)}
+.request-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.request-actions button{margin:0}
+.request-dialog .cancel-request{background:#e8ece6;color:#303a2c}
+
 [hidden] {
   display: none !important;
 }
@@ -200,12 +238,25 @@ button {
     Request an Account
   </button>
 
-  <div id="requestPanel" class="request-panel" hidden>
-    <label for="requestReason">Why would you like an Emerald Games account?</label>
-    <textarea id="requestReason" maxlength="600" placeholder="Briefly explain what you would use Emerald Games for."></textarea>
-    <div class="note">Your request will be reviewed by an administrator. You cannot sign in until it is approved. Requests not reviewed within seven days are eligible for automatic approval.</div>
-    <button class="login" id="requestSubmitBtn" type="button">Submit Account Request</button>
-    <button class="cancel-request" id="cancelRequestBtn" type="button">Cancel</button>
+  <div id="requestModal" class="request-modal" hidden>
+    <section class="request-dialog" role="dialog" aria-modal="true" aria-labelledby="requestTitle">
+      <h3 id="requestTitle">Request an Emerald Games Account</h3>
+      <p>Submit an account request for review by an Emerald Games administrator. This does not create an active account or sign you in. You can sign in only after approval.</p>
+      <form id="accountRequestForm">
+        <label for="requestUsername">Requested username</label>
+        <input id="requestUsername" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Choose a username">
+        <label for="requestPassword">Choose a password</label>
+        <input id="requestPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+        <label for="requestReason">Why would you like an Emerald Games account?</label>
+        <textarea id="requestReason" name="reason" maxlength="600" minlength="10" required placeholder="Briefly explain what you would use Emerald Games for."></textarea>
+        <p>Requests not reviewed within seven days are eligible for automatic approval.</p>
+        <div id="requestStatus" role="status" aria-live="polite"></div>
+        <div class="request-actions">
+          <button class="login" id="requestSubmitBtn" type="submit">Submit Request</button>
+          <button class="cancel-request" id="cancelRequestBtn" type="button">Cancel</button>
+        </div>
+      </form>
+    </section>
   </div>
 
   <div class="note">
@@ -215,7 +266,7 @@ button {
 </div>
 
 <!-- AUTH -->
-<script type="module" src="js/auth.js"></script>
+<script type="module" src="js/auth.js?v=20261215-request-modal-v2"></script>
 
 <!-- FIREBASE AUTO REDIRECT -->
 <script type="module">
@@ -264,13 +315,13 @@ try {
 
     if (redirected) return;
 
-    if (autoRedirect) {
+    if (autoRedirect && !window.accountRequestMode) {
       showToast("Admin redirect enabled", "info");
       redirectHome();
       return;
     }
 
-    if (isLoggedIn()) {
+    if (isLoggedIn() && !window.accountRequestMode) {
       showToast("Welcome back!", "success");
       redirectHome();
     }
@@ -280,7 +331,7 @@ try {
     console.error(error);
     showToast("Connection issue (offline mode)", "error");
 
-    if (isLoggedIn()) redirectHome();
+    if (isLoggedIn() && !window.accountRequestMode) redirectHome();
 
   });
 
