@@ -1173,6 +1173,7 @@ async function denyAccountRequest(item, actor=currentAdminActor()){
   if(item.source==="accountRequests"){
     await updateDoc(doc(db,"accountRequests",item.id),{
       status:"denied",
+      passwordHash:null,
       deniedAt:now,
       deniedBy:actor,
       lastUpdated:now
@@ -1181,6 +1182,7 @@ async function denyAccountRequest(item, actor=currentAdminActor()){
     await updateDoc(doc(db,"users",item.id),{
       accountStatus:"denied",
       locked:true,
+      passwordHash:null,
       deniedAt:now,
       deniedBy:actor,
       lastUpdated:now
