@@ -93,6 +93,7 @@ async function requestAccount(username, password, reason) {
         document.getElementById("accountRequestForm")?.reset();
         const modal = document.getElementById("requestModal");
         if (modal) modal.hidden = true;
+        window.accountRequestMode = false;
         const status = document.getElementById("requestStatus");
         if (status) status.textContent = "";
         alert("Your Emerald Games account request was submitted. No account has been created and you have not been signed in. You can sign in after an Emerald Games Admin approves the request.");
