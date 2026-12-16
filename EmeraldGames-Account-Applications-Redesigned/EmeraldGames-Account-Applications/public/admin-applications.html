@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07100c">
+  <title>Emerald Games | Application Review</title>
+  <link rel="stylesheet" href="emerald-applications.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar admin-top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">E</div>
+        <div><div class="brand-name">EMERALD GAMES</div><span class="brand-subtitle">ACCOUNT OPERATIONS</span></div>
+      </div>
+      <div id="connectionStatus" class="connection-state checking" role="status">Checking service…</div>
+    </header>
+
+    <section class="admin-heading">
+      <div>
+        <div class="eyebrow">Administration · User management</div>
+        <h1>Application review</h1>
+        <p>Review new account requests and manage account creation.</p>
+      </div>
+      <button id="testConnectionButton" class="button button-secondary" type="button">Test server connection</button>
+    </section>
+
+    <section id="adminLoginPanel" class="surface">
+      <div class="workspace-head">
+        <div>
+          <strong>Administrator verification</strong>
+          <p>Use your existing Emerald Games staff account.</p>
+        </div>
+        <span class="status-pill status-good">Staff checks enforced</span>
+      </div>
+      <form id="adminLoginForm" class="admin-login">
+        <div class="field">
+          <label for="staffId">Staff ID</label>
+          <input id="staffId" name="staffId" required autocomplete="username" placeholder="Your staff ID">
+        </div>
+        <div class="field">
+          <label for="staffPassword">Staff password</label>
+          <input id="staffPassword" name="staffPassword" type="password" required autocomplete="current-password" placeholder="Your staff password">
+        </div>
+        <button id="loadButton" class="button button-primary" type="submit">Verify administrator</button>
+      </form>
+      <div class="login-footer" style="padding:0 20px 18px">Only staff accounts with the Administrator role and user-edit permission can view or process applications. Credentials are held only in this page's memory and rechecked by the server for each action.</div>
+    </section>
+
+    <div id="message" class="notice-message" role="status" aria-live="polite" hidden></div>
+
+    <section id="adminWorkspace" class="admin-workspace" hidden>
+      <div class="stats-row">
+        <div class="stat-card"><span id="pendingCount" class="stat-number">0</span><span class="stat-label">Pending applications</span></div>
+        <div class="toolbar">
+          <input id="applicationSearch" type="search" placeholder="Search applicants…" aria-label="Search applications">
+          <button id="refreshButton" class="button button-secondary" type="button">Refresh applications</button>
+          <button id="signOutButton" class="button button-secondary" type="button">Sign out</button>
+        </div>
+      </div>
+      <p id="verifiedStaff" class="muted small"></p>
+      <div id="applications" class="application-list" aria-live="polite">
+        <div class="empty-state">Applications will appear here after verification.</div>
+      </div>
+    </section>
+
+    <footer class="footer-row" style="margin-top:30px">
+      <span>Emerald Games Account Operations</span>
+      <a href="account-application.html">Open public application page</a>
+    </footer>
+  </main>
+  <script type="module" src="account-application.js"></script>
+</body>
+</html>
