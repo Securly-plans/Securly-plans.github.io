@@ -74,10 +74,37 @@ export async function loadAccountRequests() {
       where("accountStatus", "==", "pending")
     ));
 
-    const pending = requests.docs.sort((a, b) =>
-      Number(a.data().requestSubmittedAt || a.data().created || 0) -
-      Number(b.data().requestSubmittedAt || b.data().created || 0)
-    );
+    const now = Date.now();
+    const sevenDays = 7 * 24 * 60 * 60 * 1000;
+    const overdue = requests.docs.filter(requestDoc => {
+      const request = requestDoc.data();
+      const submittedAt = Number(request.requestSubmittedAt || request.created || 0);
+      return submittedAt && now - submittedAt >= sevenDays;
+    });
+
+    // Process overdue requests when an administrator opens the queue.
+    // The applicant's own next login also performs this same seven-day check.
+    for (const requestDoc of overdue) {
+      try {
+        await updateDoc(doc(db, "users", requestDoc.id), {
+          accountStatus: "active",
+          locked: false,
+          role: "user",
+          approvedAt: now,
+          approvedBy: "automatic-seven-day",
+          lastUpdated: now
+        });
+      } catch (approvalError) {
+        console.error("Automatic seven-day approval failed:", approvalError);
+      }
+    }
+
+    const pending = requests.docs
+      .filter(requestDoc => !overdue.some(expired => expired.id === requestDoc.id))
+      .sort((a, b) =>
+        Number(a.data().requestSubmittedAt || a.data().created || 0) -
+        Number(b.data().requestSubmittedAt || b.data().created || 0)
+      );
 
     container.replaceChildren();
     const count = document.getElementById("accountRequestCount");
