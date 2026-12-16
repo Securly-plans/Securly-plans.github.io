@@ -26,6 +26,7 @@ async function hashPassword(password) {
 } 
 
 /* ---------------- ACCOUNT REQUEST ---------------- */
+// Re-published account flow: requests remain separate from authenticated users.
 async function requestAccount(username, password, reason) {
     username = String(username || "").trim();
     reason = String(reason || "").trim();
