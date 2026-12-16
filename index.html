@@ -5,16 +5,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Emerald Login</title>
+<title>Emerald Edu Login</title>
 
 <style>
 :root{
-    --primary:#c40000;
-    --primary-hover:#a30000;
-    --bg:#f4f4f4;
-    --card:#ffffff;
+    --primary:#50C878;
+    --primary-hover:#00A15C;
+    --bg:#181d16;
+    --card:#303a2c;
     --text:#222;
-    --muted:#666;
+    --muted:#160;
 }
 
 /* PAGE CENTER */
@@ -88,6 +88,16 @@ button {
   cursor: not-allowed;
 }
 
+.request {
+  background: var(--primary);
+  cursor: not-allowed;
+}
+
+.request:hover {
+  background: var(--primary-hover);
+  cursor: not-allowed;
+}
+
 /* TOAST SYSTEM */
 #toastContainer {
   position: fixed;
@@ -146,11 +156,13 @@ button {
   <button class="login" id="loginBtn">Login</button>
 
   <button class="signup" id="signupBtn" disabled>
-    Invite only system
+    Invite only system, but requests are in development
   </button>
+  
+  <button class="request" id="RequestBtn">Request Acc (WIP)</button>
 
   <div class="note">
-    Need access? Contact an admin.
+    Need access? Contact an admin. or wait till requests
   </div>
 
 </div>
