@@ -1,25 +1,38 @@
 EMERALD GAMES ACCOUNT APPLICATIONS — PACKAGE MANIFEST
 
+firebase.json
+  Standalone Firebase CLI config for a dedicated codebase named
+  emerald-games-applications. Deploy it from this package directory.
+
 functions/
-  index.js                       v2 HTTP endpoints; explicit OPTIONS/CORS; staff checks; review; auto-approval
-  package.json                   Node.js 22 runtime and Firebase Admin/Functions dependencies
+  index.js
+    Versioned HTTPS v2 endpoints with explicit OPTIONS/CORS handling,
+    staff-admin permission checks, application review, account creation,
+    and seven-day scheduled auto-approval.
+  package.json
+    Firebase Admin and Functions dependencies; Node.js 22.
 
 public/
-  account-application.html       Public registration request form
-  application-status.html        Private application status lookup
-  admin-applications.html        Staff review dashboard; removes URL query parameters
-  account-application.js         Browser client for the versioned HTTP endpoints
-  emerald-applications.css       Shared Emerald login-inspired styling
+  account-application.html
+  application-status.html
+  admin-applications.html
+  account-application.js
+  emerald-applications.css
+  js/firebase-config.js
+    Re-export shim to the website's canonical /js/firebase-config.js.
 
-DEPLOY-FUNCTIONS.ps1             Deploy and live-check the versioned Functions
-firestore.rules.snippet          Server-only rules for applications and audit logs
-firestore.indexes.json            Required composite indexes
-README-INSTALL.txt                Installation, deployment, migration and troubleshooting guide
+DEPLOY-FUNCTIONS.ps1
+  Package-local deployment and live endpoint/CORS verification script.
+
+firestore.rules.snippet
+  Rules additions to merge into existing rules.
+firestore.indexes.json
+  Composite indexes to merge into the existing index configuration.
+README-INSTALL.txt
+  Complete installation and deployment guide.
 
 Firebase project: securly-plans-main
 Region: us-central1
-Allowed production origin: https://securly-plans.monroecorp.org
+Production origin: https://securly-plans.monroecorp.org
 
-The existing js/firebase-config.js is reused. No duplicate Firebase configuration
-or firebase-messaging.js is included. This source package must be deployed to
-Firebase and published to the website before it becomes active.
+The codebase is intentionally isolated from other Firebase Functions codebases.
