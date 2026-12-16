@@ -345,6 +345,169 @@ tr:nth-child(even){background:#121d17!important}
 .account-request-meta{font-size:12px;color:var(--muted)}
 .account-request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
+
+/* Emerald Games Admin — login-page visual system */
+:root{
+  color-scheme:dark;
+  --primary:#50C878;
+  --primary-hover:#00A15C;
+  --bg:#181d16;
+  --card:#303a2c;
+  --surface:#263224;
+  --surface-deep:#20291e;
+  --line:#52634d;
+  --text:#f1f5ef;
+  --muted:#c0cdbb;
+  --danger:#c94d50;
+  --warning:#b88a35;
+  --info:#438b68;
+  --shadow:0 12px 34px rgba(0,0,0,.24);
+}
+html{min-height:100%;background:var(--bg)}
+body{
+  min-height:100vh;
+  margin:0;
+  padding:0;
+  background:var(--bg)!important;
+  color:var(--text)!important;
+  font-family:Arial,sans-serif!important;
+}
+.header{
+  position:sticky;top:0;z-index:50;
+  min-height:76px;
+  padding:18px clamp(18px,3vw,38px);
+  background:var(--card)!important;
+  border:0!important;
+  border-top:5px solid var(--primary);
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:var(--shadow);
+}
+.header h1{color:var(--primary)!important;font-size:clamp(21px,2.4vw,29px);letter-spacing:-.5px}
+.header .status{color:#a8e8b9!important;font-weight:700}
+.container{
+  width:min(1680px,100%);
+  margin:0 auto;
+  grid-template-columns:245px minmax(0,1fr);
+  min-height:calc(100vh - 76px);
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.sidebar{
+  position:sticky;top:76px;align-self:start;
+  height:calc(100vh - 76px);overflow:auto;
+  padding:25px 17px;
+  background:#222b20!important;
+  border-right:1px solid var(--line)!important;
+}
+.sidebar h2{color:var(--primary)!important;font-size:17px;margin:0 0 18px;padding:0 8px}
+.nav-btn{
+  display:block;width:100%;margin:0 0 8px;padding:12px 14px!important;
+  text-align:left;border:1px solid transparent!important;border-radius:8px!important;
+  background:transparent!important;color:#e8eee5!important;font-weight:600;
+}
+.nav-btn:hover,.nav-btn:focus-visible{
+  background:#3a4935!important;border-color:#607657!important;
+}
+.main{min-width:0;padding:clamp(18px,2.5vw,34px)}
+.stats{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin-bottom:20px}
+.card,.box{
+  min-width:0;
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-top:3px solid var(--primary)!important;
+  border-radius:12px!important;
+  box-shadow:var(--shadow);
+}
+.card{padding:17px}
+.card h4{color:#d3dfcf!important;font-size:13px;font-weight:600}
+.card .value{color:var(--primary)!important;font-size:30px;letter-spacing:-.6px}
+.box{padding:20px;margin-bottom:18px}
+.box h3{color:var(--primary)!important;font-size:18px;margin:0 0 14px}
+.main>h2,.main h2{color:var(--primary)!important}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),
+select,textarea{
+  width:100%;max-width:100%;box-sizing:border-box;
+  padding:12px!important;margin-top:8px;margin-bottom:12px;
+  background:#20291e!important;color:#fff!important;
+  border:1px solid #65765e!important;border-radius:8px!important;
+  font:14px Arial,sans-serif;
+}
+input::placeholder,textarea::placeholder{color:#aab8a4!important}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--primary)!important;
+  box-shadow:0 0 0 3px rgba(80,200,120,.16)!important;
+}
+button,.button,a.button{
+  border:1px solid #65805d!important;border-radius:8px!important;
+  background:#e9eee6!important;color:#303a2c!important;
+  font-weight:700;padding:10px 15px!important;
+}
+button:hover,.button:hover{background:#d5e3d0!important;border-color:var(--primary)!important}
+button.success,.success,button.primary,.primary{
+  background:var(--primary)!important;border-color:var(--primary)!important;color:#17301e!important;
+}
+button.success:hover,.success:hover,button.primary:hover,.primary:hover{background:var(--primary-hover)!important;color:#fff!important}
+button.danger,.danger,.delete-btn{background:#8d3439!important;border-color:#b84c51!important;color:#fff!important}
+button.warning,.warning{background:#8a672b!important;border-color:#b88a35!important;color:#fff!important}
+.user,.chat-item,.report,.account-request-card{
+  background:#222b20!important;color:var(--text)!important;
+  border:1px solid #52634d!important;border-radius:10px!important;
+}
+.account-request-card{padding:17px}
+.account-request-top h3{color:var(--primary)!important}
+.account-request-meta{color:#bdcbb8!important}
+.account-request-reason{color:#f1f5ef!important}
+.badge,.status,.pill,.tag{
+  display:inline-block;background:#40533a!important;color:#d9f5d9!important;
+  border:1px solid #6b9566!important;border-radius:999px!important;padding:4px 10px;
+}
+.locked{color:#ff9c9c!important}.unlocked{color:#9de6ae!important}
+.severity-low{background:rgba(80,200,120,.16)!important;color:#a9efba!important}
+.severity-medium{background:rgba(230,184,92,.18)!important;color:#f5d58c!important}
+.severity-high{background:rgba(201,77,80,.18)!important;color:#ffb2b2!important}
+.report{border-left:4px solid var(--info)!important}
+.report.high{border-left-color:var(--danger)!important}
+.report.medium{border-left-color:var(--warning)!important}
+.report.low{border-left-color:var(--primary)!important}
+#toastContainer{z-index:9999}
+.toast{box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.15)}
+.toast.success{background:#267746!important}.toast.error{background:#963b3f!important}.toast.info{background:#376f53!important}
+#chatMonitor,#users,#incidentReports,#adminChatReports{min-width:0}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-color:#52634d!important}
+th{background:#40513a!important}
+tr:nth-child(even){background:#263224!important}
+a{color:#8ce0a4!important}
+a:hover{color:#b4f3c2!important}
+hr{border-color:#52634d!important}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#181d16}
+::-webkit-scrollbar-thumb{background:#52634d;border-radius:10px}
+@media(max-width:900px){
+  .container{grid-template-columns:1fr}
+  .sidebar{
+    position:relative;top:auto;height:auto;display:flex;flex-wrap:wrap;
+    gap:7px;padding:12px 16px;border-right:0!important;
+    border-bottom:1px solid var(--line)!important;
+  }
+  .sidebar h2{width:100%;margin:0 0 4px}
+  .nav-btn{width:auto;flex:1 1 145px;margin:0;text-align:center}
+  .main{padding:16px}
+}
+@media(max-width:560px){
+  .header{position:relative;padding:16px}
+  .header h1{font-size:21px}
+  .header .status{font-size:12px}
+  .main{padding:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card{padding:13px}
+  .card .value{font-size:25px}
+  .box{padding:15px}
+  .account-request-actions button{flex:1 1 100%}
+}
+
 </style>
 </head>
 
