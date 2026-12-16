@@ -84,6 +84,7 @@ export async function loadAccountRequests() {
 
     // Process overdue requests when an administrator opens the queue.
     // The applicant's own next login also performs this same seven-day check.
+    const autoApprovedIds = new Set();
     for (const requestDoc of overdue) {
       try {
         await updateDoc(doc(db, "users", requestDoc.id), {
@@ -94,13 +95,14 @@ export async function loadAccountRequests() {
           approvedBy: "automatic-seven-day",
           lastUpdated: now
         });
+        autoApprovedIds.add(requestDoc.id);
       } catch (approvalError) {
         console.error("Automatic seven-day approval failed:", approvalError);
       }
     }
 
     const pending = requests.docs
-      .filter(requestDoc => !overdue.some(expired => expired.id === requestDoc.id))
+      .filter(requestDoc => !autoApprovedIds.has(requestDoc.id))
       .sort((a, b) =>
         Number(a.data().requestSubmittedAt || a.data().created || 0) -
         Number(b.data().requestSubmittedAt || b.data().created || 0)
