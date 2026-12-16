@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181d16">
+  <title>Emerald | Application Status</title>
+  <link rel="stylesheet" href="emerald-applications.css?v=emerald-login-style-20261216">
+</head>
+<body>
+  <main class="page-shell narrow">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">E</div>
+        <div><div class="brand-name">Emerald</div><span class="brand-subtitle">ACCOUNT SERVICES</span></div>
+      </div>
+      <a class="top-link" href="account-application.html">New application</a>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Application tracking</div>
+      <h1>Check your status.</h1>
+      <p>Use the application reference and private access key shown after you submitted your request.</p>
+    </section>
+
+    <section class="surface form-surface">
+      <form id="statusForm">
+        <div class="field">
+          <label for="applicationId">Application reference</label>
+          <input id="applicationId" name="applicationId" required autocomplete="off" spellcheck="false" placeholder="Paste your reference">
+        </div>
+        <div class="field">
+          <label for="accessKey">Private access key</label>
+          <input id="accessKey" name="accessKey" type="password" required autocomplete="off" spellcheck="false" placeholder="Paste your private access key">
+        </div>
+        <button id="checkButton" class="button button-primary button-block" type="submit">Check application status</button>
+      </form>
+      <div id="result" class="result-card" aria-live="polite" hidden></div>
+      <footer class="footer-row">
+        <span>Your access key is private. Do not share it.</span>
+        <a href="account-application.html">Return to applications</a>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="account-application.js?v=eg-login-style-v1-20261216"></script>
+</body>
+</html>

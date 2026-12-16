@@ -1,0 +1,27 @@
+EMERALD GAMES ACCOUNT APPLICATIONS — REBUILT PACKAGE
+
+public/
+  account-application.html       Redesigned public application form
+  application-status.html        Redesigned private status lookup
+  admin-applications.html        Redesigned staff review dashboard
+  account-application.js         JSON HTTP client using existing firebase-config.js
+  emerald-applications.css       Shared responsive styling
+
+functions/
+  index.js                       Versioned v2 HTTPS endpoints with Firebase CORS middleware + scheduled approval
+  package.json                   Node.js 22 Functions dependencies
+
+firestore.rules.snippet          Server-only application and audit collections
+firestore.indexes.json           Composite indexes for application queries
+README-INSTALL.txt               Merge, deploy, CORS test and verification steps
+DEPLOY-FUNCTIONS.ps1             Deploy only new endpoints and verify CORS preflight
+
+Backend project: securly-plans-main
+Functions region: us-central1
+Allowed production origin: https://securly-plans.monroecorp.org
+
+The revised browser client calls new, versioned HTTP JSON endpoint names. It does
+not call the old callable endpoint names, so the previous functions can remain
+available during migration. Firebase Functions v2 CORS middleware handles OPTIONS.
+The existing js/firebase-config.js is reused; no duplicate Firebase config is
+included. No GitHub repository changes or commits were made.
