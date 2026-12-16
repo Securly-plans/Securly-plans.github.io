@@ -25,50 +25,86 @@ async function hashPassword(password) {
     return hashArray.map(b => b.toString(16).padStart(2, "0")).join(""); 
 } 
 
-/* ---------------- SIGNUP ---------------- */ 
-async function signup(username, password) { 
-    if (!username || !password) return alert("Fill in both fields"); 
-    try { 
-        const config = await getSystemConfig(); 
-        // 🚫 GLOBAL LOCK BLOCK (highest priority) 
-        if (config.globalLock === true) { 
-            return alert("System is currently locked by administrators"); 
-        } 
-        // 🚫 LOGIN DISABLED BLOCK 
-        if (config.loginDisabled === true) { 
-            return alert("Login is currently disabled"); 
-        } 
-        const passwordHash = await hashPassword(password); 
-        await addDoc(collection(db, "users"), { 
-            username, 
-            passwordHash, 
-            role: "user", 
-            locked: false, 
-            created: Date.now(), 
-            lastUpdated: Date.now() 
-        }); 
+/* ---------------- SIGNUP ---------------- */
+async function signup(username, password) {
+    username = String(username || "").trim();
 
-        localStorage.setItem("loggedIn", "true"); 
-        localStorage.setItem("username", username); 
-        localStorage.setItem("role", "user"); 
+    if (!username || !password) {
+        alert("Enter a username and password.");
+        return;
+    }
 
-        // Set specific userID based on username
+    if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+        alert("Username must be 3–24 characters and use letters, numbers, dots, underscores, or hyphens.");
+        return;
+    }
+
+    if (password.length < 8) {
+        alert("Password must be at least 8 characters.");
+        return;
+    }
+
+    try {
+        const config = await getSystemConfig();
+
+        if (config.globalLock === true) {
+            alert("System is currently locked by administrators.");
+            return;
+        }
+
+        if (config.loginDisabled === true) {
+            alert("Registration is currently disabled by administrators.");
+            return;
+        }
+
+        // Check the existing Emerald Games users collection before creating.
+        const existingUsers = await getDocs(query(
+            collection(db, "users"),
+            where("username", "==", username)
+        ));
+
+        if (!existingUsers.empty) {
+            alert("That username is already taken. Please choose another.");
+            return;
+        }
+
+        const passwordHash = await hashPassword(password);
+        const now = Date.now();
+
+        await addDoc(collection(db, "users"), {
+            username,
+            usernameLower: username.toLowerCase(),
+            passwordHash,
+            role: "user",
+            locked: false,
+            created: now,
+            lastUpdated: now
+        });
+
+        localStorage.setItem("loggedIn", "true");
+        localStorage.setItem("username", username);
+        localStorage.setItem("role", "user");
+
+        // Preserve the existing special account ID behavior.
         if (username === "Securly-plans") {
             localStorage.setItem("userID", "no3iltjq4tByBTz4WRdD");
         } else if (username === "Wmonroe01") {
             localStorage.setItem("userID", "M7ab5EUHvvkmERw9ZwvK");
+        } else {
+            localStorage.removeItem("userID");
         }
 
-        window.location.href = "home.html"; 
-    } catch (err) { 
-        console.error(err); 
-        alert("Signup failed"); 
-    } 
-} 
+        window.location.href = "home.html";
+    } catch (err) {
+        console.error("Signup failed:", err);
+        alert("Account creation failed. Please try again.");
+    }
+}
 
 /* ---------------- LOGIN ---------------- */ 
-async function login(username, password) { 
-    if (!username || !password) return alert("Fill in both fields"); 
+async function login(username, password) {
+    username = String(username || "").trim();
+    if (!username || !password) return alert("Enter both your username and password."); 
     try { 
         const config = await getSystemConfig(); 
         // 🔴 GLOBAL LOCK OVERRIDE 
@@ -149,7 +185,17 @@ function initAuthUI() {
     const loginBtn = document.getElementById("loginBtn"); 
     const signupBtn = document.getElementById("signupBtn"); 
     if (!loginBtn || !signupBtn) return; 
-    loginBtn.onclick = () => login(user.value, pass.value); 
-    signupBtn.onclick = () => signup(user.value, pass.value); 
+    const usernameInput = document.getElementById("user");
+    const passwordInput = document.getElementById("pass");
+
+    loginBtn.onclick = () => login(usernameInput.value, passwordInput.value);
+    signupBtn.onclick = () => signup(usernameInput.value, passwordInput.value);
+
+    // Enter in either field activates Login.
+    [usernameInput, passwordInput].forEach(input => {
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter") login(usernameInput.value, passwordInput.value);
+        });
+    }); 
 } 
 window.addEventListener("DOMContentLoaded", initAuthUI);
