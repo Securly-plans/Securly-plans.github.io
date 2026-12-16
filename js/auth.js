@@ -25,79 +25,85 @@ async function hashPassword(password) {
     return hashArray.map(b => b.toString(16).padStart(2, "0")).join(""); 
 } 
 
-/* ---------------- SIGNUP ---------------- */
-async function signup(username, password) {
+/* ---------------- ACCOUNT REQUEST ---------------- */
+async function requestAccount(username, password, reason) {
     username = String(username || "").trim();
+    reason = String(reason || "").trim();
 
     if (!username || !password) {
         alert("Enter a username and password.");
         return;
     }
-
     if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
         alert("Username must be 3–24 characters and use letters, numbers, dots, underscores, or hyphens.");
         return;
     }
-
     if (password.length < 8) {
         alert("Password must be at least 8 characters.");
+        return;
+    }
+    if (reason.length < 10) {
+        alert("Please briefly explain why you would like an Emerald Games account.");
         return;
     }
 
     try {
         const config = await getSystemConfig();
-
         if (config.globalLock === true) {
-            alert("System is currently locked by administrators.");
+            alert("Account requests are temporarily disabled by administrators.");
             return;
         }
-
         if (config.loginDisabled === true) {
-            alert("Registration is currently disabled by administrators.");
+            alert("Account requests are currently disabled by administrators.");
             return;
         }
 
-        // Check the existing Emerald Games users collection before creating.
-        const existingUsers = await getDocs(query(
-            collection(db, "users"),
-            where("username", "==", username)
-        ));
+        const usernameLower = username.toLowerCase();
+        const [exactMatches, normalizedMatches] = await Promise.all([
+            getDocs(query(collection(db, "users"), where("username", "==", username))),
+            getDocs(query(collection(db, "users"), where("usernameLower", "==", usernameLower)))
+        ]);
+        const matchingDocs = new Map();
+        exactMatches.forEach(item => matchingDocs.set(item.id, item));
+        normalizedMatches.forEach(item => matchingDocs.set(item.id, item));
 
-        if (!existingUsers.empty) {
-            alert("That username is already taken. Please choose another.");
+        if (matchingDocs.size) {
+            const existing = [...matchingDocs.values()][0].data();
+            alert(existing.accountStatus === "pending"
+                ? "An account request for that username is already awaiting review."
+                : "That username is already in use. Please choose another.");
             return;
         }
 
         const passwordHash = await hashPassword(password);
         const now = Date.now();
 
+        // Request records use the existing users collection, but remain locked
+        // and cannot authenticate until an administrator approves them.
         await addDoc(collection(db, "users"), {
             username,
-            usernameLower: username.toLowerCase(),
+            usernameLower,
             passwordHash,
             role: "user",
-            locked: false,
+            locked: true,
+            accountStatus: "pending",
+            applicationReason: reason,
             created: now,
-            lastUpdated: now
+            lastUpdated: now,
+            requestSubmittedAt: now
         });
 
-        localStorage.setItem("loggedIn", "true");
-        localStorage.setItem("username", username);
-        localStorage.setItem("role", "user");
+        const passwordInput = document.getElementById("pass");
+        const reasonInput = document.getElementById("requestReason");
+        if (passwordInput) passwordInput.value = "";
+        if (reasonInput) reasonInput.value = "";
+        const panel = document.getElementById("requestPanel");
+        if (panel) panel.hidden = true;
 
-        // Preserve the existing special account ID behavior.
-        if (username === "Securly-plans") {
-            localStorage.setItem("userID", "no3iltjq4tByBTz4WRdD");
-        } else if (username === "Wmonroe01") {
-            localStorage.setItem("userID", "M7ab5EUHvvkmERw9ZwvK");
-        } else {
-            localStorage.removeItem("userID");
-        }
-
-        window.location.href = "home.html";
+        alert("Your Emerald Games account request was submitted. You can sign in after an administrator approves it.");
     } catch (err) {
-        console.error("Signup failed:", err);
-        alert("Account creation failed. Please try again.");
+        console.error("Account request failed:", err);
+        alert("Your account request could not be submitted. Please try again.");
     }
 }
 
@@ -125,6 +131,12 @@ async function login(username, password) {
         if (snap.empty) return alert("Invalid login"); 
         const userDoc = snap.docs[0]; 
         const data = userDoc.data(); 
+        if (data.accountStatus === "pending") {
+            return alert("Your account request is awaiting administrator approval.");
+        }
+        if (data.accountStatus === "denied") {
+            return alert("Your account request was not approved.");
+        }
         if (data.locked) return alert("Account locked"); 
 
         localStorage.setItem("loggedIn", "true"); 
@@ -181,21 +193,40 @@ export async function sendMessage(chatId, text) {
 } 
 
 /* ---------------- UI ---------------- */ 
-function initAuthUI() { 
-    const loginBtn = document.getElementById("loginBtn"); 
-    const signupBtn = document.getElementById("signupBtn"); 
-    if (!loginBtn || !signupBtn) return; 
+function initAuthUI() {
+    const loginBtn = document.getElementById("loginBtn");
+    const requestToggle = document.getElementById("signupBtn");
+    const requestSubmit = document.getElementById("requestSubmitBtn");
+    const requestCancel = document.getElementById("cancelRequestBtn");
+    const requestPanel = document.getElementById("requestPanel");
     const usernameInput = document.getElementById("user");
     const passwordInput = document.getElementById("pass");
+    const reasonInput = document.getElementById("requestReason");
 
-    loginBtn.onclick = () => login(usernameInput.value, passwordInput.value);
-    signupBtn.onclick = () => signup(usernameInput.value, passwordInput.value);
+    if (loginBtn) {
+        loginBtn.onclick = () => login(usernameInput.value, passwordInput.value);
+    }
+    if (requestToggle && requestPanel) {
+        requestToggle.onclick = () => {
+            requestPanel.hidden = !requestPanel.hidden;
+            if (!requestPanel.hidden) reasonInput?.focus();
+        };
+    }
+    if (requestSubmit) {
+        requestSubmit.onclick = () => requestAccount(
+            usernameInput.value,
+            passwordInput.value,
+            reasonInput?.value || ""
+        );
+    }
+    if (requestCancel && requestPanel) {
+        requestCancel.onclick = () => { requestPanel.hidden = true; };
+    }
 
-    // Enter in either field activates Login.
-    [usernameInput, passwordInput].forEach(input => {
+    [usernameInput, passwordInput].filter(Boolean).forEach(input => {
         input.addEventListener("keydown", event => {
             if (event.key === "Enter") login(usernameInput.value, passwordInput.value);
         });
-    }); 
-} 
+    });
+}
 window.addEventListener("DOMContentLoaded", initAuthUI);
