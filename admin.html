@@ -1190,6 +1190,7 @@ async function denyAccountRequest(item, actor=currentAdminActor()){
   }
 }
 
+// Emerald Games Admin-only review queue; Staff Portal accounts are not used here.
 async function loadAccountRequests(){
   const container=document.getElementById("accountRequests");
   const count=document.getElementById("accountRequestCount");
