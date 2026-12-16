@@ -337,6 +337,14 @@ tr:nth-child(even){background:#121d17!important}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0b100e}::-webkit-scrollbar-thumb{background:#304638;border-radius:10px;border:2px solid #0b100e}::-webkit-scrollbar-thumb:hover{background:#42664e}
 @media(max-width:650px){body{padding:8px!important}.container,.wrap{padding:12px!important}}
 
+
+.account-requests-list{display:grid;gap:12px;margin-top:14px}
+.account-request-card{background:#0c1510;border:1px solid var(--line);border-radius:12px;padding:15px}
+.account-request-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.account-request-reason{white-space:pre-wrap;line-height:1.5;color:var(--text);margin:12px 0}
+.account-request-meta{font-size:12px;color:var(--muted)}
+.account-request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
 </style>
 </head>
 
@@ -415,6 +423,17 @@ tr:nth-child(even){background:#121d17!important}
       <div class="card"><h4>Open Chat Reports</h4><div class="value" id="openChatReports">0</div></div>
       <div class="card"><h4>Active Restrictions</h4><div class="value" id="activeRestrictions">0</div></div>
 
+    </div>
+
+    <div class="box" style="margin-bottom:20px;" id="accountRequestAdminPanel">
+      <div class="account-request-top">
+        <div>
+          <h3 style="margin:0;">Emerald Games Account Requests <span class="badge" id="accountRequestCount">0</span></h3>
+          <p style="margin:7px 0 0;">Requests are reviewed here by Emerald Games Admin accounts. Staff Portal accounts do not manage this queue.</p>
+        </div>
+        <button type="button" id="refreshAccountRequests" class="primary">Refresh Requests</button>
+      </div>
+      <div id="accountRequests" class="account-requests-list">Loading account requests...</div>
     </div>
 
     <div class="grid">
@@ -529,7 +548,8 @@ import {
   setDoc,
   query,
   orderBy,
-  limit
+  limit,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import { db } from "./js/firebase.js";
@@ -1087,6 +1107,181 @@ function escapeHtml(str){
     .replace(/>/g,"&gt;")
     .replace(/\"/g,"&quot;")
     .replace(/'/g,"&#039;");
+}
+
+/* ================= EMERALD GAMES ACCOUNT REQUESTS ================= */
+function currentAdminActor(){
+  return localStorage.getItem("username") || "Emerald Games Admin";
+}
+
+async function approveNewAccountRequest(requestDoc, actor=currentAdminActor()){
+  const request=requestDoc.data();
+  const username=String(request.username||"").trim();
+  const usernameLower=String(request.usernameLower||username.toLowerCase());
+  if(!username || !request.passwordHash) throw new Error("The request is missing its username or password hash.");
+
+  const [exactMatches, normalizedMatches]=await Promise.all([
+    getDocs(query(collection(db,"users"),where("username","==",username))),
+    getDocs(query(collection(db,"users"),where("usernameLower","==",usernameLower)))
+  ]);
+  if(!exactMatches.empty || !normalizedMatches.empty){
+    throw new Error("That username is already registered. This request cannot be approved.");
+  }
+
+  const now=Date.now();
+  const userRef=doc(collection(db,"users"));
+  const batch=writeBatch(db);
+  batch.set(userRef,{
+    username,
+    usernameLower,
+    passwordHash:request.passwordHash,
+    role:"user",
+    locked:false,
+    accountStatus:"active",
+    reputation:0,
+    created:Number(request.created||now),
+    lastUpdated:now,
+    approvedAt:now,
+    approvedBy:actor
+  });
+  batch.update(doc(db,"accountRequests",requestDoc.id),{
+    status:"approved",
+    passwordHash:null,
+    approvedAt:now,
+    approvedBy:actor,
+    lastUpdated:now
+  });
+  await batch.commit();
+}
+
+async function approveLegacyPendingUser(userDoc, actor=currentAdminActor()){
+  const now=Date.now();
+  await updateDoc(doc(db,"users",userDoc.id),{
+    accountStatus:"active",
+    locked:false,
+    role:"user",
+    approvedAt:now,
+    approvedBy:actor,
+    lastUpdated:now
+  });
+}
+
+async function denyAccountRequest(item, actor=currentAdminActor()){
+  const now=Date.now();
+  if(item.source==="accountRequests"){
+    await updateDoc(doc(db,"accountRequests",item.id),{
+      status:"denied",
+      deniedAt:now,
+      deniedBy:actor,
+      lastUpdated:now
+    });
+  }else{
+    await updateDoc(doc(db,"users",item.id),{
+      accountStatus:"denied",
+      locked:true,
+      deniedAt:now,
+      deniedBy:actor,
+      lastUpdated:now
+    });
+  }
+}
+
+async function loadAccountRequests(){
+  const container=document.getElementById("accountRequests");
+  const count=document.getElementById("accountRequestCount");
+  if(!container)return;
+  container.textContent="Loading account requests...";
+
+  try{
+    const loadPending=()=>Promise.all([
+      getDocs(query(collection(db,"accountRequests"),where("status","==","pending"))),
+      getDocs(query(collection(db,"users"),where("accountStatus","==","pending")))
+    ]);
+    let [newRequests,legacyRequests]=await loadPending();
+
+    // Keep the seven-day automatic approval requested for the original workflow.
+    const now=Date.now(),sevenDays=7*24*60*60*1000;
+    for(const requestDoc of newRequests.docs){
+      const request=requestDoc.data();
+      const submitted=Number(request.requestSubmittedAt||request.created||0);
+      if(submitted && now-submitted>=sevenDays){
+        try{await approveNewAccountRequest(requestDoc,"automatic-seven-day");}
+        catch(error){console.warn("Seven-day request approval skipped:",error);}
+      }
+    }
+    for(const userDoc of legacyRequests.docs){
+      const request=userDoc.data();
+      const submitted=Number(request.requestSubmittedAt||request.created||0);
+      if(submitted && now-submitted>=sevenDays){
+        try{await approveLegacyPendingUser(userDoc,"automatic-seven-day");}
+        catch(error){console.warn("Legacy seven-day approval skipped:",error);}
+      }
+    }
+
+    [newRequests,legacyRequests]=await loadPending();
+    const items=[
+      ...newRequests.docs.map(d=>({id:d.id,source:"accountRequests",data:d.data()})),
+      ...legacyRequests.docs.map(d=>({id:d.id,source:"users",data:d.data()}))
+    ].sort((a,b)=>Number(a.data.requestSubmittedAt||a.data.created||0)-Number(b.data.requestSubmittedAt||b.data.created||0));
+
+    if(count)count.textContent=String(items.length);
+    container.replaceChildren();
+    if(!items.length){
+      container.textContent="There are no pending account requests.";
+      return;
+    }
+
+    for(const item of items){
+      const request=item.data;
+      const card=document.createElement("article");
+      card.className="account-request-card";
+      const submitted=Number(request.requestSubmittedAt||request.created||0);
+      card.innerHTML=`
+        <div class="account-request-top">
+          <strong>${escapeHtml(request.username||"Unknown username")}</strong>
+          <span class="badge">Pending review · ${item.source==="users"?"Legacy request":"Account request"}</span>
+        </div>
+        <div class="account-request-reason">${escapeHtml(request.applicationReason||"No reason was provided.")}</div>
+        <div class="account-request-meta">Requested: ${submitted?escapeHtml(new Date(submitted).toLocaleString()):"Date unavailable"}</div>
+        <div class="account-request-actions">
+          <button type="button" class="success">Approve Account</button>
+          <button type="button" class="danger">Deny Request</button>
+        </div>`;
+      const [approveButton,denyButton]=card.querySelectorAll("button");
+      approveButton.addEventListener("click",async()=>{
+        if(!confirm(`Approve the Emerald Games account for ${request.username}?`))return;
+        approveButton.disabled=true;denyButton.disabled=true;
+        try{
+          if(item.source==="accountRequests")await approveNewAccountRequest({id:item.id,data:()=>request});
+          else await approveLegacyPendingUser({id:item.id});
+          toast("Account approved. The user can now sign in.","success");
+          await Promise.all([loadAccountRequests(),loadUsers()]);
+        }catch(error){
+          console.error("Account approval failed:",error);
+          toast(error.message||"Approval failed. Check Firestore permissions.","error");
+          approveButton.disabled=false;denyButton.disabled=false;
+        }
+      });
+      denyButton.addEventListener("click",async()=>{
+        if(!confirm(`Deny the account request for ${request.username}?`))return;
+        approveButton.disabled=true;denyButton.disabled=true;
+        try{
+          await denyAccountRequest(item);
+          toast("Account request denied.","info");
+          await loadAccountRequests();
+        }catch(error){
+          console.error("Account denial failed:",error);
+          toast("The request could not be denied. Check Firestore permissions.","error");
+          approveButton.disabled=false;denyButton.disabled=false;
+        }
+      });
+      container.append(card);
+    }
+  }catch(error){
+    console.error("Could not load Emerald Games account requests:",error);
+    if(count)count.textContent="—";
+    container.textContent="Account requests could not be loaded. Check Firestore read permissions for the accountRequests and users collections.";
+  }
 }
 
 /* ================= ADVANCED CHAT MODERATION ================= */
