@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emerald Games — Application Review</title>
+<style>
+:root{color-scheme:dark;--bg:#09110d;--panel:#111c16;--panel2:#17251c;--line:#2a4534;--text:#edf7ef;--muted:#9db3a2;--green:#28b96a;--red:#e16a70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Inter,Segoe UI,Arial,sans-serif;color:var(--text)}header{padding:22px 28px;background:#101a14;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}h1{margin:0;font-size:23px}main{max-width:1150px;margin:auto;padding:25px}.panel,.application{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.login{display:grid;grid-template-columns:1fr 1fr;gap:12px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#09140d;color:var(--text)}button{padding:10px 14px;border:0;border-radius:9px;background:#245b39;color:white;font-weight:700;cursor:pointer;margin:5px 5px 0 0}button.deny{background:#6b2a31}button:disabled{opacity:.5;cursor:wait}.meta{color:var(--muted);font-size:12px}.pill{display:inline-block;border:1px solid #356244;background:#173321;padding:4px 9px;border-radius:20px;font-size:12px;color:#a8e9bd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{white-space:pre-wrap;line-height:1.5;background:#0b1510;border-radius:9px;padding:11px;margin-top:7px}.empty{color:var(--muted);padding:20px;text-align:center}#message{margin:12px 0;color:#a8e9bd;white-space:pre-wrap}@media(max-width:650px){main{padding:14px}.login,.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Emerald Games · Account Applications</h1><span class="pill">Administrator review</span></header>
+<main>
+<section class="panel">
+<h2>Administrator verification</h2>
+<p class="meta">Use your existing Emerald Games staff account. Review actions are verified by the server; browser-stored role values are not trusted.</p>
+<div class="login">
+<input id="staffId" placeholder="Staff ID" autocomplete="username">
+<input id="staffPassword" type="password" placeholder="Staff account password" autocomplete="current-password">
+</div>
+<button id="loadButton">Verify and load pending applications</button>
+<div id="message" role="status"></div>
+</section>
+<section><h2>Pending applications</h2><div id="applications" class="empty">Verify as an administrator to load applications.</div></section>
+</main>
+<script type="module" src="account-application.js"></script>
+</body></html>

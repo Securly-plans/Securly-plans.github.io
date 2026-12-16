@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emerald Games — Application Status</title>
+<style>
+:root{color-scheme:dark;--bg:#09110d;--panel:#111c16;--line:#2a4534;--text:#edf7ef;--muted:#9db3a2;--green:#28b96a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#173a26,#09110d 60%);font:15px Inter,Segoe UI,Arial,sans-serif;color:var(--text);display:grid;place-items:center;padding:22px}.card{width:min(100%,540px);padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.eyebrow{color:#7fdb9f;letter-spacing:2px;font-size:11px;font-weight:800}h1{margin:8px 0}p{color:var(--muted);line-height:1.5}label{display:block;margin:16px 0 7px;font-weight:700;font-size:13px}input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0a140e;color:var(--text);font:inherit}button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--green);color:white;font-weight:800;cursor:pointer}.result{display:none;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0a140e}.result.show{display:block}.status{font-weight:800;color:#8ce6aa}.muted{color:var(--muted);font-size:13px}a{color:#8ce6aa}
+</style>
+</head>
+<body><main class="card">
+<div class="eyebrow">EMERALD GAMES · ACCOUNT SERVICES</div><h1>Application status</h1>
+<p>Enter the application reference and private access key you received when you submitted your request.</p>
+<form id="statusForm">
+<label for="applicationId">Application reference</label><input id="applicationId" required autocomplete="off">
+<label for="accessKey">Private access key</label><input id="accessKey" type="password" required autocomplete="off">
+<button id="checkButton">Check status</button>
+</form>
+<div id="result" class="result" aria-live="polite"></div>
+<p class="muted"><a href="account-application.html">Return to account applications</a></p>
+</main>
+<script type="module" src="account-application.js"></script>
+</body></html>
