@@ -132,7 +132,26 @@ async function login(username, password) {
         const userDoc = snap.docs[0]; 
         const data = userDoc.data(); 
         if (data.accountStatus === "pending") {
-            return alert("Your account request is awaiting administrator approval.");
+            const submittedAt = Number(data.requestSubmittedAt || data.created || 0);
+            const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+            // Keep the original seven-day fallback without a separate server:
+            // an overdue request is unlocked on the first later sign-in attempt.
+            if (submittedAt && Date.now() - submittedAt >= sevenDays) {
+                const approvedAt = Date.now();
+                await updateDoc(doc(db, "users", userDoc.id), {
+                    accountStatus: "active",
+                    locked: false,
+                    role: "user",
+                    approvedAt,
+                    approvedBy: "automatic-seven-day",
+                    lastUpdated: approvedAt
+                });
+                data.accountStatus = "active";
+                data.locked = false;
+            } else {
+                return alert("Your account request is awaiting administrator approval.");
+            }
         }
         if (data.accountStatus === "denied") {
             return alert("Your account request was not approved.");
