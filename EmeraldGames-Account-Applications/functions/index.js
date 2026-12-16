@@ -46,18 +46,69 @@ class ErrorWithCode extends Error {
   }
 }
 
+function parseRequestBody(req) {
+  // Prefer rawBody because the browser deliberately sends JSON as text/plain
+  // to avoid triggering a cross-origin preflight request.
+  if (req.rawBody && req.rawBody.length) {
+    try {
+      const parsed = JSON.parse(req.rawBody.toString("utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+      throw new ErrorWithCode("invalid-argument", "Request body must contain valid JSON.");
+    }
+  }
+
+  let body = req.body;
+  if (Buffer.isBuffer(body)) body = body.toString("utf8");
+  if (typeof body === "string") {
+    if (!body.trim()) return {};
+    try {
+      body = JSON.parse(body);
+    } catch {
+      throw new ErrorWithCode("invalid-argument", "Request body must contain valid JSON.");
+    }
+  }
+  if (body && typeof body === "object" && !Array.isArray(body)) return body;
+  return {};
+}
+
 function httpEndpoint(handler) {
   return onRequest(
     {
       region: REGION,
-      // Use the Firebase Functions v2 CORS middleware. It handles OPTIONS
-      // preflight requests before our handler executes.
-      cors: ALLOWED_ORIGINS,
+      // CORS is deliberately handled in this wrapper rather than delegated
+      // to middleware, so OPTIONS is answered explicitly at the function.
       invoker: "public",
       maxInstances: 10,
       timeoutSeconds: 60
     },
     async (req, res) => {
+      const origin = req.get("Origin");
+      const originAllowed = !origin || ALLOWED_ORIGINS.includes(origin);
+      res.vary("Origin");
+
+      if (origin && originAllowed) {
+        res.set("Access-Control-Allow-Origin", origin);
+      }
+      res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+      res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      res.set("Access-Control-Max-Age", "3600");
+
+      // Always return an explicit preflight response before any auth or
+      // request-body work. This is also used by the deployment verification.
+      if (req.method === "OPTIONS") {
+        if (!originAllowed) {
+          return res.status(403).json({ error: { code: "origin-not-allowed", message: "This website is not permitted to call the Emerald Games service." } });
+        }
+        return res.status(204).send("");
+      }
+
+      if (!originAllowed) {
+        return res.status(403).json({
+          error: { code: "origin-not-allowed", message: "This website is not permitted to call the Emerald Games service." }
+        });
+      }
+
       if (req.method !== "POST") {
         res.set("Allow", "POST, OPTIONS");
         return res.status(405).json({
@@ -66,7 +117,7 @@ function httpEndpoint(handler) {
       }
 
       try {
-        const data = req.body && typeof req.body === "object" ? req.body : {};
+        const data = parseRequestBody(req);
         const result = await handler(data, req);
         return res.status(200).json({ data: result });
       } catch (error) {
