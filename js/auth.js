@@ -25,90 +25,144 @@ async function hashPassword(password) {
     return hashArray.map(b => b.toString(16).padStart(2, "0")).join(""); 
 } 
 
-/* ---------------- SIGNUP ---------------- */ 
-async function signup(username, password) { 
-    if (!username || !password) return alert("Fill in both fields"); 
-    try { 
-        const config = await getSystemConfig(); 
-        // 🚫 GLOBAL LOCK BLOCK (highest priority) 
-        if (config.globalLock === true) { 
-            return alert("System is currently locked by administrators"); 
-        } 
-        // 🚫 LOGIN DISABLED BLOCK 
-        if (config.loginDisabled === true) { 
-            return alert("Login is currently disabled"); 
-        } 
-        const passwordHash = await hashPassword(password); 
-        await addDoc(collection(db, "users"), { 
-            username, 
-            passwordHash, 
-            role: "user", 
-            locked: false, 
-            created: Date.now(), 
-            lastUpdated: Date.now() 
-        }); 
+/* ---------------- ACCOUNT REQUEST ---------------- */
+// Re-published account flow: requests remain separate from authenticated users.
+async function requestAccount(username, password, reason) {
+    username = String(username || "").trim();
+    reason = String(reason || "").trim();
 
-        localStorage.setItem("loggedIn", "true"); 
-        localStorage.setItem("username", username); 
-        localStorage.setItem("role", "user"); 
+    if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+        alert("Username must be 3–24 characters and use letters, numbers, dots, underscores, or hyphens.");
+        return false;
+    }
+    if (!password || password.length < 8) {
+        alert("Password must be at least 8 characters.");
+        return false;
+    }
+    if (reason.length < 10) {
+        alert("Please briefly explain why you would like an Emerald Games account.");
+        return false;
+    }
 
-        // Set specific userID based on username
-        if (username === "Securly-plans") {
-            localStorage.setItem("userID", "no3iltjq4tByBTz4WRdD");
-        } else if (username === "Wmonroe01") {
-            localStorage.setItem("userID", "M7ab5EUHvvkmERw9ZwvK");
+    try {
+        const config = await getSystemConfig();
+        if (config.globalLock === true || config.loginDisabled === true) {
+            alert("Account requests are currently disabled by administrators.");
+            return false;
         }
 
-        window.location.href = "home.html"; 
-    } catch (err) { 
-        console.error(err); 
-        alert("Signup failed"); 
-    } 
-} 
+        const usernameLower = username.toLowerCase();
+        const [exactUsers, normalizedUsers, existingRequests] = await Promise.all([
+            getDocs(query(collection(db, "users"), where("username", "==", username))),
+            getDocs(query(collection(db, "users"), where("usernameLower", "==", usernameLower))),
+            getDocs(query(collection(db, "accountRequests"), where("usernameLower", "==", usernameLower)))
+        ]);
 
-/* ---------------- LOGIN ---------------- */ 
-async function login(username, password) { 
-    if (!username || !password) return alert("Fill in both fields"); 
-    try { 
-        const config = await getSystemConfig(); 
-        // 🔴 GLOBAL LOCK OVERRIDE 
-        if (config.globalLock === true) { 
-            return alert("System locked by administrators"); 
-        } 
-        // 🔒 LOGIN DISABLED CHECK 
-        if (config.loginDisabled === true) { 
-            return alert("Login is currently disabled by administrators"); 
-        } 
-        const passwordHash = await hashPassword(password); 
-        const q = query( 
-            collection(db, "users"), 
-            where("username", "==", username), 
-            where("passwordHash", "==", passwordHash) 
-        ); 
-        const snap = await getDocs(q); 
-        if (snap.empty) return alert("Invalid login"); 
-        const userDoc = snap.docs[0]; 
-        const data = userDoc.data(); 
-        if (data.locked) return alert("Account locked"); 
+        if (!exactUsers.empty || !normalizedUsers.empty) {
+            alert("That username already has an Emerald Games account. Please choose another username.");
+            return false;
+        }
 
-        localStorage.setItem("loggedIn", "true"); 
-        localStorage.setItem("username", data.username); 
-        localStorage.setItem("role", data.role || "user"); 
+        const pendingRequest = existingRequests.docs.find(item => item.data().status === "pending");
+        if (pendingRequest) {
+            alert("An account request for that username is already awaiting review.");
+            return false;
+        }
 
-        // Set specific userID based on username
+        const passwordHash = await hashPassword(password);
+        const now = Date.now();
+
+        // Requests are stored separately from login accounts. No users document,
+        // login session, or redirect is created until an Emerald Games Admin approves.
+        await addDoc(collection(db, "accountRequests"), {
+            username,
+            usernameLower,
+            passwordHash,
+            applicationReason: reason,
+            status: "pending",
+            created: now,
+            requestSubmittedAt: now,
+            lastUpdated: now
+        });
+
+        // Ensure a request submission never leaves a stale authenticated session.
+        localStorage.removeItem("loggedIn");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+        localStorage.removeItem("userID");
+
+        document.getElementById("accountRequestForm")?.reset();
+        const modal = document.getElementById("requestModal");
+        if (modal) modal.hidden = true;
+        window.accountRequestMode = false;
+        const status = document.getElementById("requestStatus");
+        if (status) status.textContent = "";
+        alert("Your Emerald Games account request was submitted. No account has been created and you have not been signed in. You can sign in after an Emerald Games Admin approves the request.");
+        return true;
+    } catch (err) {
+        console.error("Account request failed:", err);
+        const message = err?.code === "permission-denied"
+            ? "Firestore rules blocked the account request. The accountRequests collection needs permission for request submission."
+            : "Your account request could not be submitted. Please try again.";
+        alert(message);
+        return false;
+    }
+}
+
+/* ---------------- LOGIN ---------------- */
+async function login(username, password) {
+    username = String(username || "").trim();
+    if (!username || !password) return alert("Enter both your username and password.");
+
+    try {
+        const config = await getSystemConfig();
+        if (config.globalLock === true) return alert("System locked by administrators");
+        if (config.loginDisabled === true) return alert("Login is currently disabled by administrators");
+
+        const passwordHash = await hashPassword(password);
+        const userQuery = query(
+            collection(db, "users"),
+            where("username", "==", username),
+            where("passwordHash", "==", passwordHash)
+        );
+        const userSnap = await getDocs(userQuery);
+        let userDoc = userSnap.empty ? null : userSnap.docs[0];
+        let data = userDoc ? userDoc.data() : null;
+
+        // Only a record in users can authenticate. Account requests are stored
+        // separately and are never promoted automatically, regardless of age.
+        if (!userDoc) return alert("Invalid login. If you submitted an account request, wait for an Emerald Games Admin to approve it.");
+        if (data.accountStatus === "pending") {
+            return alert("Your account request is awaiting Emerald Games Admin approval. You cannot sign in yet.");
+        }
+        if (data.accountStatus === "denied") {
+            return alert("Your Emerald Games account request was not approved.");
+        }
+        if (data.locked) return alert("Account locked");
+        if (data.accountStatus && data.accountStatus !== "active") {
+            return alert("Your account is not active yet. Please contact an Emerald Games Admin.");
+        }
+
+        // Only an existing, approved users record reaches this point.
+        localStorage.setItem("loggedIn", "true");
+        localStorage.setItem("username", data.username);
+        localStorage.setItem("role", data.role || "user");
+
         if (data.username === "Securly-plans") {
             localStorage.setItem("userID", "no3iltjq4tByBTz4WRdD");
         } else if (data.username === "Wmonroe01") {
             localStorage.setItem("userID", "M7ab5EUHvvkmERw9ZwvK");
         }
 
-        await updateDoc(doc(db, "users", userDoc.id), { lastLogin: Date.now() }); 
-        window.location.href = "home.html"; 
-    } catch (err) { 
-        console.error(err); 
-        alert("Login failed"); 
-    } 
-} 
+        await updateDoc(doc(db, "users", userDoc.id), { lastLogin: Date.now() });
+        window.location.href = "home.html";
+    } catch (err) {
+        console.error("Login failed:", err);
+        alert(err?.code === "permission-denied"
+            ? "Login was blocked by Firestore permissions."
+            : "Login failed. Please try again.");
+    }
+}
 
 /* ---------------- CHAT HELPERS ---------------- */ 
 // Create or get DM chat 
@@ -144,12 +198,67 @@ export async function sendMessage(chatId, text) {
     await updateDoc(doc(db, "chats", chatId), { lastMessage: text }); 
 } 
 
-/* ---------------- UI ---------------- */ 
-function initAuthUI() { 
-    const loginBtn = document.getElementById("loginBtn"); 
-    const signupBtn = document.getElementById("signupBtn"); 
-    if (!loginBtn || !signupBtn) return; 
-    loginBtn.onclick = () => login(user.value, pass.value); 
-    signupBtn.onclick = () => signup(user.value, pass.value); 
-} 
+/* ---------------- UI ---------------- */
+function initAuthUI() {
+    const loginBtn = document.getElementById("loginBtn");
+    const requestToggle = document.getElementById("signupBtn");
+    const requestForm = document.getElementById("accountRequestForm");
+    const requestCancel = document.getElementById("cancelRequestBtn");
+    const requestModal = document.getElementById("requestModal");
+    const usernameInput = document.getElementById("user");
+    const passwordInput = document.getElementById("pass");
+    const requestUsername = document.getElementById("requestUsername");
+    const requestPassword = document.getElementById("requestPassword");
+    const reasonInput = document.getElementById("requestReason");
+    const requestSubmit = document.getElementById("requestSubmitBtn");
+
+    if (loginBtn) {
+        loginBtn.onclick = () => login(usernameInput?.value, passwordInput?.value);
+    }
+
+    if (requestToggle && requestModal) {
+        requestToggle.onclick = () => {
+            // Suppress the legacy auto-redirect while the public request dialog is in use.
+            window.accountRequestMode = true;
+            requestModal.hidden = false;
+            requestUsername?.focus();
+        };
+    }
+
+    if (requestForm) {
+        requestForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!requestSubmit) return;
+            requestSubmit.disabled = true;
+            requestSubmit.textContent = "Submitting...";
+            try {
+                await requestAccount(
+                    requestUsername?.value,
+                    requestPassword?.value,
+                    reasonInput?.value
+                );
+            } finally {
+                requestSubmit.disabled = false;
+                requestSubmit.textContent = "Submit Request";
+            }
+        });
+    }
+
+    const closeRequestModal = () => {
+        if (requestModal) requestModal.hidden = true;
+        window.accountRequestMode = false;
+    };
+    if (requestCancel) requestCancel.onclick = closeRequestModal;
+    if (requestModal) {
+        requestModal.addEventListener("click", event => {
+            if (event.target === requestModal) closeRequestModal();
+        });
+    }
+
+    [usernameInput, passwordInput].filter(Boolean).forEach(input => {
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter") login(usernameInput.value, passwordInput.value);
+        });
+    });
+}
 window.addEventListener("DOMContentLoaded", initAuthUI);
