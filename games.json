@@ -40,6 +40,14 @@
     "vip": false
   },
   {
+    "id": 54,
+    "title": "Crossy Road",
+    "category": "Casual",
+    "thumbnail": "https://img.icons8.com/doodle/1200/crossy-road-logo.jpg",
+    "url": "./games/crossy-road/index.html",
+    "vip": false
+  },
+  {
     "id": 6,
     "title": "Dreadhead Parkour",
     "category": "Casual",
